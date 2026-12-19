@@ -67,7 +67,18 @@ async function getOrderById(orderId, reqUser) {
     [orderId]
   );
 
-  order.items = itemsRes.rows;
+  order.items = itemsRes.rows.map((it) => ({
+    ...it,
+    id: Number(it.id),
+    product_id: Number(it.product_id),
+    latest_allocation: it.allocation_status
+      ? {
+          status: it.allocation_status,
+          allocated_quantity: Number(it.allocated_quantity),
+          explanation: it.allocation_explanation,
+        }
+      : null,
+  }));
   return order;
 }
 

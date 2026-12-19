@@ -59,10 +59,18 @@ describe('Phase 11: Supply Intelligence (Alerts and Replenishment) Acceptance Ga
 
   describe('1. Acceptance Gate: Low Stock Condition', () => {
     it('detects low stock & below reorder point and recommends replenishment', async () => {
-      // Set Pressure Gauge Pro to low stock (on_hand = 8, reserved = 0, safety = 10, reorder = 20)
+      // Measure existing incoming PO quantity so reorder threshold sits above total position
+      const preRep = await getReplenishmentRecommendations(30);
+      const preGauge = preRep.recommendations.find(
+        (r) => parseInt(r.product_id, 10) === parseInt(pressureGaugeId, 10)
+      );
+      const baselineIncoming = preGauge ? Number(preGauge.confirmed_incoming || 0) : 0;
+      const testReorderPoint = 20 + baselineIncoming;
+
+      // Set Pressure Gauge Pro to low stock (inventory_position <= testReorderPoint)
       await query(
-        'UPDATE inventory SET on_hand_quantity = 8, reserved_quantity = 0, safety_stock = 10, reorder_point = 20 WHERE product_id = $1',
-        [pressureGaugeId]
+        'UPDATE inventory SET on_hand_quantity = 8, reserved_quantity = 0, safety_stock = 10, reorder_point = $2 WHERE product_id = $1',
+        [pressureGaugeId, testReorderPoint]
       );
 
       // Run alert scan
@@ -143,19 +151,26 @@ describe('Phase 11: Supply Intelligence (Alerts and Replenishment) Acceptance Ga
 
   describe('3. Acceptance Gate: Incoming Stock Factor in Inventory Position', () => {
     it('confirmed incoming stock raises Inventory Position (On-Hand + Incoming - Reserved)', async () => {
-      // 1. Initial state: on_hand = 15, reserved = 0, safety = 10, reorder = 30
-      await query(
-        'UPDATE inventory SET on_hand_quantity = 15, reserved_quantity = 0, safety_stock = 10, reorder_point = 30 WHERE product_id = $1',
-        [pressureGaugeId]
-      );
-
-      // Before incoming PO: inventory position is 15 <= 30 (needs replenishment)
       const beforeRep = await getReplenishmentRecommendations(30);
-      const beforeGauge = beforeRep.recommendations.find(
+      const beforeGaugeCheck = beforeRep.recommendations.find(
         (r) => parseInt(r.product_id, 10) === parseInt(pressureGaugeId, 10)
       );
-      expect(beforeGauge.confirmed_incoming).toBe(0);
-      expect(beforeGauge.inventory_position).toBe(15);
+      const existingIncoming = beforeGaugeCheck ? Number(beforeGaugeCheck.confirmed_incoming || 0) : 0;
+      const targetReorderPoint = 30 + existingIncoming;
+
+      // 1. Initial state: on_hand = 15, reserved = 0, safety = 10, reorder = 30 + existingIncoming
+      await query(
+        'UPDATE inventory SET on_hand_quantity = 15, reserved_quantity = 0, safety_stock = 10, reorder_point = $2 WHERE product_id = $1',
+        [pressureGaugeId, targetReorderPoint]
+      );
+
+      // Before incoming PO: inventory position <= targetReorderPoint (needs replenishment)
+      const initialRep = await getReplenishmentRecommendations(30);
+      const beforeGauge = initialRep.recommendations.find(
+        (r) => parseInt(r.product_id, 10) === parseInt(pressureGaugeId, 10)
+      );
+      expect(beforeGauge.confirmed_incoming).toBe(existingIncoming);
+      expect(beforeGauge.inventory_position).toBe(15 + existingIncoming);
       expect(beforeGauge.needs_replenishment).toBe(true);
 
       // 2. Create and approve a purchase order for 50 units (status: 'ordered')
@@ -172,14 +187,14 @@ describe('Phase 11: Supply Intelligence (Alerts and Replenishment) Acceptance Ga
       const approvedPo = await approvePurchaseOrder(draftPo.id, 1);
       expect(approvedPo.status).toBe('ordered');
 
-      // 3. After incoming PO: Inventory Position = 15 + 50 - 0 = 65 > 30 (replenishment satisfied)
+      // 3. After incoming PO: Inventory Position increases by +50 > targetReorderPoint (replenishment satisfied)
       const afterRep = await getReplenishmentRecommendations(30);
       const afterGauge = afterRep.recommendations.find(
         (r) => parseInt(r.product_id, 10) === parseInt(pressureGaugeId, 10)
       );
 
-      expect(afterGauge.confirmed_incoming).toBe(50);
-      expect(afterGauge.inventory_position).toBe(65);
+      expect(afterGauge.confirmed_incoming).toBe(existingIncoming + 50);
+      expect(afterGauge.inventory_position).toBe(15 + existingIncoming + 50);
       expect(afterGauge.needs_replenishment).toBe(false);
 
       // Clean up test PO
@@ -191,6 +206,10 @@ describe('Phase 11: Supply Intelligence (Alerts and Replenishment) Acceptance Ga
     let zeroDemandProdId;
 
     beforeAll(async () => {
+      await query(`
+        DELETE FROM inventory WHERE product_id IN (SELECT id FROM products WHERE sku = 'SENSOR-NEW01');
+        DELETE FROM products WHERE sku = 'SENSOR-NEW01';
+      `);
       // Create brand new product with zero order history
       const newProdRes = await query(
         `INSERT INTO products (sku, name, description, unit, active, default_lead_time_days)
@@ -204,6 +223,13 @@ describe('Phase 11: Supply Intelligence (Alerts and Replenishment) Acceptance Ga
          VALUES ($1, 20, 0, 5, 10)`,
         [zeroDemandProdId]
       );
+    });
+
+    afterAll(async () => {
+      if (zeroDemandProdId) {
+        await query('DELETE FROM inventory WHERE product_id = $1', [zeroDemandProdId]);
+        await query('DELETE FROM products WHERE id = $1', [zeroDemandProdId]);
+      }
     });
 
     it('correctly detects lack of demand history and states explicit limitation note without errors', async () => {

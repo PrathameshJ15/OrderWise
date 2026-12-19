@@ -1,5 +1,5 @@
 /**
- * Migration 009 — Performance Indexes
+ * Migration 012 — Performance Indexes (renumbered from duplicate 009 prefix)
  *
  * Derived from EXPLAIN ANALYZE output on the allocation engine hot paths
  * and the admin order-list queries at scale (5 000+ orders, 200 products).

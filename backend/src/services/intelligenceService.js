@@ -10,6 +10,7 @@
 
 const { query } = require('../config/db');
 const demoStore = require('./demoStore');
+const { isDemoFallbackEnabled } = require('../utils/demoFallback');
 
 /**
  * 1. DEMO / REFERENCE TIME SERIES DATA
@@ -215,28 +216,30 @@ async function getDemandForecasts({ productId = null, alpha = 0.3 } = {}) {
       if (!dbDemandMap.has(pid)) dbDemandMap.set(pid, []);
       dbDemandMap.get(pid).push(Number(r.total_qty));
     });
-  } catch {
+  } catch (err) {
+    if (!isDemoFallbackEnabled()) throw err;
     products = demoStore.getProducts();
   }
 
   if (productId) {
-    products = products.filter((p) => p.id === Number(productId));
+    products = products.filter((p) => Number(p.id) === Number(productId));
   }
 
   const results = products.map((prod) => {
-    const realDbSeries = dbDemandMap.get(prod.id);
+    const prodId = Number(prod.id);
+    const realDbSeries = dbDemandMap.get(prodId);
     const historical = realDbSeries && realDbSeries.length > 0
       ? realDbSeries
-      : (HISTORICAL_DEMAND[prod.id] || [40, 45, 48, 52, 55, 60]);
+      : (HISTORICAL_DEMAND[prodId] || [40, 45, 48, 52, 55, 60]);
 
     const ses = calculateExponentialSmoothing(historical, alpha, 3);
     const sma = calculateMovingAverage(historical, 3, 3);
     const horizon = calculateHorizonForecast(historical, alpha);
 
-    const inv = inventoryMap.get(prod.id) || {
-      on_hand: prod.id === 3 ? 40 : 100,
+    const inv = inventoryMap.get(prodId) || {
+      on_hand: prodId === 3 ? 40 : 100,
       reserved: 0,
-      available: prod.id === 3 ? 40 : 100,
+      available: prodId === 3 ? 40 : 100,
     };
     const shortageRisk = assessShortageRisk(
       inv.available,
@@ -249,7 +252,7 @@ async function getDemandForecasts({ productId = null, alpha = 0.3 } = {}) {
     const trend = nextForecast > latestActual ? 'increasing' : nextForecast < latestActual ? 'decreasing' : 'steady';
 
     return {
-      product_id: prod.id,
+      product_id: prodId,
       product_name: prod.name,
       sku: prod.sku,
       status_label: 'EXPERIMENTAL_ESTIMATE',
@@ -309,7 +312,8 @@ async function getFairnessAndServiceMetrics() {
       ORDER BY ar.id DESC LIMIT 50
     `);
     runResults = resultsRes.rows;
-  } catch {
+  } catch (err) {
+    if (!isDemoFallbackEnabled()) throw err;
     orders = demoStore.getOrders();
     runs = demoStore.getRuns();
     runResults = demoStore.runResults || [];

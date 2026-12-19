@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { Lock, Mail, AlertTriangle, ArrowRight, RefreshCw, KeyRound } from 'lucide-react';
 import AnimatedRedWaves from '../components/ui/AnimatedRedWaves';
+import GoogleSignInButton from '../components/auth/GoogleSignInButton';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -25,13 +26,33 @@ export default function Login() {
       return '/dashboard';
     }
     if (role === 'admin' || role === 'inventory_manager') {
-      if (from && from.startsWith('/admin')) {
+      if (from && (from.startsWith('/admin') || ['/solutions', '/pricing', '/security'].includes(from))) {
         return from;
       }
       return '/admin';
     }
     return '/dashboard';
   };
+
+  // Handle incoming OAuth redirect error parameters
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const err = params.get('error');
+    const msg = params.get('message');
+    if (err) {
+      if (err === 'oauth_cancelled') {
+        setLocalError('Google sign-in was cancelled.');
+      } else if (err === 'google_oauth_not_configured' || err === 'GOOGLE_OAUTH_NOT_CONFIGURED') {
+        setLocalError('Google OAuth is not configured on this server. Please sign in with email and password, or supply GOOGLE_CLIENT_ID in backend/.env.');
+      } else if (err === 'GOOGLE_EMAIL_NOT_VERIFIED') {
+        setLocalError('Your Google email address is unverified. Please verify your email with Google first.');
+      } else if (err === 'ACCOUNT_DEACTIVATED') {
+        setLocalError('This account has been deactivated. Please contact an administrator.');
+      } else {
+        setLocalError(msg || `Google authentication error: ${err}`);
+      }
+    }
+  }, [location.search]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -83,6 +104,19 @@ export default function Login() {
               <span>Secure access</span>
             </div>
           </div>
+          {/* Auth Mode Switcher: Sign In / Sign Up */}
+          <div className="grid grid-cols-2 gap-1 p-1 rounded-[10px] bg-s2 border border-bd mb-5">
+            <span className="text-center py-2 text-[13px] font-semibold rounded-[8px] bg-s text-t border border-bd">
+              Sign In
+            </span>
+            <Link
+              to="/register"
+              className="text-center py-2 text-[13px] font-medium rounded-[8px] text-t2 hover:text-t transition-colors"
+            >
+              Sign Up
+            </Link>
+          </div>
+
           <h1 className="font-display text-[26px] font-bold tracking-tight text-t">
             Sign In to OrderWise
           </h1>
@@ -100,6 +134,23 @@ export default function Login() {
             </div>
           </div>
         )}
+
+        {/* Google OAuth 2.0 Sign In Button */}
+        <div className="space-y-4 mb-4">
+          <GoogleSignInButton
+            text="Continue with Google"
+            returnTo={from || '/dashboard'}
+            action="login"
+          />
+
+          <div className="relative flex items-center justify-center">
+            <div className="border-t border-bd w-full" />
+            <span className="bg-s px-3 text-[11px] font-mono text-t2 uppercase tracking-wider shrink-0">
+              Or continue with email
+            </span>
+            <div className="border-t border-bd w-full" />
+          </div>
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -161,44 +212,46 @@ export default function Login() {
           </button>
         </form>
 
-        {/* Admin, Customer & Manager Login Information */}
-        <div className="mt-6 pt-5 border-t border-bd space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="block text-[12px] font-mono text-t2 font-semibold uppercase tracking-wider">
-              Login Roles
-            </span>
-            <span className="text-[11px] font-mono text-ac font-medium">
-              Click to autofill
-            </span>
-          </div>
+        {/* Demo role autofill buttons (enabled in dev or when VITE_ENABLE_DEMO_LOGINS=true) */}
+        {(import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_LOGINS === 'true') && (
+          <div className="mt-6 pt-5 border-t border-bd space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="block text-[12px] font-mono text-t2 font-semibold uppercase tracking-wider">
+                Login Roles
+              </span>
+              <span className="text-[11px] font-mono text-ac font-medium">
+                Click to autofill
+              </span>
+            </div>
 
-          <div className="grid grid-cols-3 gap-2 text-[12px] font-mono">
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={() => fillCredentials('admin@orderwise.com', 'Admin123!')}
-              className="px-2.5 py-2 border border-bd bg-s2 hover:border-ac text-t rounded-pill text-center font-semibold truncate transition-colors disabled:opacity-50 hover:bg-ac/10"
-            >
-              Admin
-            </button>
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={() => fillCredentials('manager@orderwise.com', 'Manager123!')}
-              className="px-2.5 py-2 border border-bd bg-s2 hover:border-ac text-t rounded-pill text-center font-semibold truncate transition-colors disabled:opacity-50 hover:bg-ac/10"
-            >
-              Manager
-            </button>
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={() => fillCredentials('alice@demo.com', 'Alice123!')}
-              className="px-2.5 py-2 border border-bd bg-s2 hover:border-ac text-t rounded-pill text-center font-semibold truncate transition-colors disabled:opacity-50 hover:bg-ac/10"
-            >
-              Customer
-            </button>
+            <div className="grid grid-cols-3 gap-2 text-[12px] font-mono">
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => fillCredentials('admin@orderwise.com', 'Admin123!')}
+                className="px-2.5 py-2 border border-bd bg-s2 hover:border-ac text-t rounded-pill text-center font-semibold truncate transition-colors disabled:opacity-50 hover:bg-ac/10"
+              >
+                Admin
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => fillCredentials('manager@orderwise.com', 'Manager123!')}
+                className="px-2.5 py-2 border border-bd bg-s2 hover:border-ac text-t rounded-pill text-center font-semibold truncate transition-colors disabled:opacity-50 hover:bg-ac/10"
+              >
+                Manager
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => fillCredentials('alice@demo.com', 'Alice123!')}
+                className="px-2.5 py-2 border border-bd bg-s2 hover:border-ac text-t rounded-pill text-center font-semibold truncate transition-colors disabled:opacity-50 hover:bg-ac/10"
+              >
+                Customer
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="mt-6 text-center text-[13px] text-t2">
           <span>New customer account? </span>

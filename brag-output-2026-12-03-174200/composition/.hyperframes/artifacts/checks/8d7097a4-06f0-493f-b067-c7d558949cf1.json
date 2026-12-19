@@ -1,0 +1,1680 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 8,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "duplicate_media_discovery_risk",
+        "severity": "warning",
+        "message": "Detected 2 matching img entries with the same source/start/duration.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\jadha\\OneDrive\\Desktop\\OrderWise\\brag-output-2026-12-03-174200\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Avoid duplicated media nodes that can be discovered twice during compilation."
+      },
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 659 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\jadha\\OneDrive\\Desktop\\OrderWise\\brag-output-2026-12-03-174200\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split coherent scenes or layers into separate .html files under compositions/, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 5 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\jadha\\OneDrive\\Desktop\\OrderWise\\brag-output-2026-12-03-174200\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into separate .html files under compositions/ and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\jadha\\OneDrive\\Desktop\\OrderWise\\brag-output-2026-12-03-174200\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-2\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-2",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\jadha\\OneDrive\\Desktop\\OrderWise\\brag-output-2026-12-03-174200\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-2\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-3\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-3",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\jadha\\OneDrive\\Desktop\\OrderWise\\brag-output-2026-12-03-174200\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-3\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-4\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-4",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\jadha\\OneDrive\\Desktop\\OrderWise\\brag-output-2026-12-03-174200\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-4\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-5\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-5",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\jadha\\OneDrive\\Desktop\\OrderWise\\brag-output-2026-12-03-174200\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-5\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 9,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-hook\" is 0.11s but its slot (data-duration) is 0.40s — the slot is shortened to the media length when rendered. Set data-duration to ~0.11s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "22",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s2-cut\" is 0.15s but its slot (data-duration) is 0.40s — the slot is shortened to the media length when rendered. Set data-duration to ~0.15s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "22",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s2-fill\" is 0.19s but its slot (data-duration) is 0.40s — the slot is shortened to the media length when rendered. Set data-duration to ~0.19s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "22",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s3-drop\" is 0.19s but its slot (data-duration) is 0.50s — the slot is shortened to the media length when rendered. Set data-duration to ~0.19s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "22",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s3-click\" is 0.01s but its slot (data-duration) is 0.20s — the slot is shortened to the media length when rendered. Set data-duration to ~0.01s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "22",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s3-approve\" is 0.13s but its slot (data-duration) is 0.40s — the slot is shortened to the media length when rendered. Set data-duration to ~0.13s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "22",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s4-cut\" is 0.15s but its slot (data-duration) is 0.40s — the slot is shortened to the media length when rendered. Set data-duration to ~0.15s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "22",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s4-flip\" is 0.11s but its slot (data-duration) is 0.40s — the slot is shortened to the media length when rendered. Set data-duration to ~0.11s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "22",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s5-finale\" is 1.48s but its slot (data-duration) is 1.80s — the slot is shortened to the media length when rendered. Set data-duration to ~1.48s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "22",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      }
+    ]
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 5,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 1.222,
+        "selector": "#waves-tr > path:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 877.84,
+          "top": -48.67,
+          "right": 1841.58,
+          "bottom": 143.31,
+          "width": 963.73,
+          "height": 191.98
+        },
+        "containerSelector": "#waves-tr",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 799.18,
+          "top": -39.8,
+          "right": 1979.43,
+          "bottom": 660.62,
+          "width": 1180.25,
+          "height": 700.42
+        },
+        "overflow": {
+          "top": 8.87
+        },
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"stroke\",\"localName\":\"stroke\",\"namespaceURI\":null,\"before\":\"url(#owRedWaveStrokeTR)\",\"after\":\"url(#owRedWaveStrokeTR)\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 877.84,
+          "y": -48.67,
+          "width": 963.73,
+          "height": 191.98
+        },
+        "firstSeen": 1.222,
+        "lastSeen": 20.778,
+        "occurrences": 9,
+        "heldMs": 0,
+        "times": [
+          1.222,
+          3.667,
+          6.111,
+          8.556,
+          11,
+          13.444,
+          15.889,
+          18.333,
+          20.778
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 1.222,
+        "selector": "#waves-tr > path:nth-of-type(8)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 1113.83,
+          "top": -68.36,
+          "right": 1900.69,
+          "bottom": 462.92,
+          "width": 786.86,
+          "height": 531.28
+        },
+        "containerSelector": "#waves-tr",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 799.18,
+          "top": -39.8,
+          "right": 1979.43,
+          "bottom": 660.62,
+          "width": 1180.25,
+          "height": 700.42
+        },
+        "overflow": {
+          "top": 28.56
+        },
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"stroke\",\"localName\":\"stroke\",\"namespaceURI\":null,\"before\":\"url(#owRedWaveStrokeTR)\",\"after\":\"url(#owRedWaveStrokeTR)\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1113.83,
+          "y": -68.36,
+          "width": 786.86,
+          "height": 531.28
+        },
+        "firstSeen": 1.222,
+        "lastSeen": 20.778,
+        "occurrences": 9,
+        "heldMs": 0,
+        "times": [
+          1.222,
+          3.667,
+          6.111,
+          8.556,
+          11,
+          13.444,
+          15.889,
+          18.333,
+          20.778
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 1.222,
+        "selector": "#waves-bl > path:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -49.36,
+          "top": 962.9,
+          "right": 472.64,
+          "bottom": 1057.65,
+          "width": 522,
+          "height": 94.75
+        },
+        "containerSelector": "#waves-bl",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": -29.36,
+          "top": 739.65,
+          "right": 650.64,
+          "bottom": 1099.65,
+          "width": 680,
+          "height": 360
+        },
+        "overflow": {
+          "left": 20
+        },
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"stroke\",\"localName\":\"stroke\",\"namespaceURI\":null,\"before\":\"url(#owRedWaveStrokeBL)\",\"after\":\"url(#owRedWaveStrokeBL)\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -49.36,
+          "y": 962.9,
+          "width": 522,
+          "height": 94.75
+        },
+        "firstSeen": 1.222,
+        "lastSeen": 20.778,
+        "occurrences": 9,
+        "heldMs": 0,
+        "times": [
+          1.222,
+          3.667,
+          6.111,
+          8.556,
+          11,
+          13.444,
+          15.889,
+          18.333,
+          20.778
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 1.222,
+        "selector": "#waves-bl > path:nth-of-type(2)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -37.36,
+          "top": 983.85,
+          "right": 496.64,
+          "bottom": 1075.65,
+          "width": 534,
+          "height": 91.8
+        },
+        "containerSelector": "#waves-bl",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": -29.36,
+          "top": 739.65,
+          "right": 650.64,
+          "bottom": 1099.65,
+          "width": 680,
+          "height": 360
+        },
+        "overflow": {
+          "left": 8
+        },
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"stroke\",\"localName\":\"stroke\",\"namespaceURI\":null,\"before\":\"url(#owRedWaveStrokeBL)\",\"after\":\"url(#owRedWaveStrokeBL)\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -37.36,
+          "y": 983.85,
+          "width": 534,
+          "height": 91.8
+        },
+        "firstSeen": 1.222,
+        "lastSeen": 20.778,
+        "occurrences": 9,
+        "heldMs": 0,
+        "times": [
+          1.222,
+          3.667,
+          6.111,
+          8.556,
+          11,
+          13.444,
+          15.889,
+          18.333,
+          20.778
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 1.222,
+        "selector": "#waves-bl > path:nth-of-type(4)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -7.36,
+          "top": 1032.76,
+          "right": 544.64,
+          "bottom": 1111.65,
+          "width": 552,
+          "height": 78.89
+        },
+        "containerSelector": "#waves-bl",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": -29.36,
+          "top": 739.65,
+          "right": 650.64,
+          "bottom": 1099.65,
+          "width": 680,
+          "height": 360
+        },
+        "overflow": {
+          "bottom": 12
+        },
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"stroke\",\"localName\":\"stroke\",\"namespaceURI\":null,\"before\":\"url(#owRedWaveStrokeBL)\",\"after\":\"url(#owRedWaveStrokeBL)\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -7.36,
+          "y": 1032.76,
+          "width": 552,
+          "height": 78.89
+        },
+        "firstSeen": 1.222,
+        "lastSeen": 20.778,
+        "occurrences": 9,
+        "heldMs": 0,
+        "times": [
+          1.222,
+          3.667,
+          6.111,
+          8.556,
+          11,
+          13.444,
+          15.889,
+          18.333,
+          20.778
+        ]
+      }
+    ],
+    "duration": 22,
+    "samples": [
+      1.222,
+      3.667,
+      6.111,
+      8.556,
+      11,
+      13.444,
+      15.889,
+      18.333,
+      20.778
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 5,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.222,
+      6.111,
+      11,
+      15.889,
+      20.778
+    ],
+    "checked": 115,
+    "passed": 115
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 4,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 87 text elements stay under it for 0.5 s or more, the smallest \"HIGH PRIORITY\" at 12 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "HIGH PRIORITY",
+        "selector": "#s2-row-1 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1181.72,
+          "y": 421.07,
+          "width": 99.84,
+          "height": 15
+        },
+        "time": 4.5,
+        "times": [
+          0,
+          0.25,
+          0.25,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          1.75,
+          1.75,
+          2,
+          2,
+          2.125,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4.25,
+          4.5,
+          4.5,
+          4.5,
+          4.5,
+          4.5,
+          4.5,
+          4.5,
+          5,
+          5,
+          5,
+          5.5,
+          5.5,
+          5.5,
+          5.5,
+          5.5,
+          5.5,
+          5.5,
+          6.125,
+          6.125,
+          6.125,
+          6.125,
+          8.875,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9.125,
+          9.375,
+          10,
+          10.5,
+          11.5,
+          11.5,
+          13.25,
+          13.25,
+          13.375,
+          13.375,
+          13.375,
+          13.375,
+          13.375,
+          13.375,
+          13.375,
+          13.375,
+          13.75,
+          13.75,
+          13.75,
+          14.375,
+          14.375,
+          14.375,
+          14.375,
+          14.875,
+          14.875,
+          14.875,
+          14.875,
+          15.25,
+          15.25,
+          15.375,
+          15.375,
+          15.5,
+          15.5,
+          18.125,
+          18.75,
+          18.875,
+          19
+        ],
+        "fontPx": 12,
+        "floorPx": 28,
+        "seconds": 4.25,
+        "elements": [
+          {
+            "selector": "#s2-row-1 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "HIGH PRIORITY",
+            "fontPx": 12,
+            "time": 4.5,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#s2-row-2 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "HIGH PRIORITY",
+            "fontPx": 12,
+            "time": 5.5,
+            "seconds": 3.25
+          },
+          {
+            "selector": "span.prio-tag.prio-med",
+            "text": "MEDIUM PRIORITY",
+            "fontPx": 12,
+            "time": 6.125,
+            "seconds": 2.625
+          },
+          {
+            "selector": "span.evidence-label",
+            "text": "Evidence Extracted from Order Notes",
+            "fontPx": 12.46,
+            "time": 9,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.ai-badge > span:nth-of-type(1)",
+            "text": "GROQ LLAMA3-70B-8192 • PRIORITY ASSISTANT",
+            "fontPx": 12.96,
+            "time": 9,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.ai-rec-row > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "AI Suggested Tier",
+            "fontPx": 12.96,
+            "time": 9,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.ai-rec-row > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "Confidence",
+            "fontPx": 12.96,
+            "time": 9,
+            "seconds": 4.125
+          },
+          {
+            "selector": "#iso-labels > text:nth-of-type(1)",
+            "text": "Critical order",
+            "fontPx": 13,
+            "time": 1.75,
+            "seconds": 2.125
+          },
+          {
+            "selector": "#iso-labels > text:nth-of-type(2)",
+            "text": "High priority",
+            "fontPx": 13,
+            "time": 1.75,
+            "seconds": 2.125
+          },
+          {
+            "selector": "#s1-stats > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "ON HAND",
+            "fontPx": 13,
+            "time": 2,
+            "seconds": 1.875
+          },
+          {
+            "selector": "#s1-stats > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "COMPETING DEMAND",
+            "fontPx": 13,
+            "time": 2,
+            "seconds": 1.875
+          },
+          {
+            "selector": "#s1-stats > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "SHORTAGE GAP",
+            "fontPx": 13,
+            "time": 2.125,
+            "seconds": 1.75
+          },
+          {
+            "selector": "div.queue-header > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "Live allocation queue",
+            "fontPx": 13,
+            "time": 4,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#s2-rule-1 > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Critical > High > Medium > Low",
+            "fontPx": 13,
+            "time": 4.5,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#s2-rule-2 > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Earliest commitment prioritized first",
+            "fontPx": 13,
+            "time": 5,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#s2-rule-3 > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "FIFO tie-break + partial threshold check",
+            "fontPx": 13,
+            "time": 5.5,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s4-left > span:nth-of-type(1)",
+            "text": "Active Scenario Model",
+            "fontPx": 13,
+            "time": 13.375,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.scenario-pill > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Target SKU",
+            "fontPx": 13,
+            "time": 13.375,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.stock-compare > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "BASELINE ON HAND",
+            "fontPx": 13,
+            "time": 13.375,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.stock-compare > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "SIMULATED STOCK",
+            "fontPx": 13,
+            "time": 13.375,
+            "seconds": 4.125
+          },
+          {
+            "selector": "#s4-right > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Before / After Run Diff",
+            "fontPx": 13,
+            "time": 13.375,
+            "seconds": 4.125
+          },
+          {
+            "selector": "#s4-diff-1 > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "30 / 30 units • Unchanged",
+            "fontPx": 13,
+            "time": 13.75,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#s4-diff-2 > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Delta +25 units • Newly Fulfilled",
+            "fontPx": 13,
+            "time": 14.375,
+            "seconds": 3.125
+          },
+          {
+            "selector": "#s4-diff-3 > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Delta +20 units • Newly Fulfilled",
+            "fontPx": 13,
+            "time": 14.875,
+            "seconds": 2.625
+          },
+          {
+            "selector": "#s4-kpis > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "Target: ≥90% deterministic fulfillment",
+            "fontPx": 13,
+            "time": 15.25,
+            "seconds": 2.25
+          },
+          {
+            "selector": "#s4-kpis > div:nth-of-type(2) > span:nth-of-type(2)",
+            "text": "Industrial components & sensors",
+            "fontPx": 13,
+            "time": 15.375,
+            "seconds": 2.125
+          },
+          {
+            "selector": "#s4-kpis > div:nth-of-type(3) > span:nth-of-type(2)",
+            "text": "GAUGE-P300 flagged below reorder point",
+            "fontPx": 13,
+            "time": 15.5,
+            "seconds": 2
+          },
+          {
+            "selector": "#s2-row-1 > div:nth-of-type(3)",
+            "text": "Earliest promised date • Full 30 units allocated (10 units left)",
+            "fontPx": 13.5,
+            "time": 4.5,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#s2-row-2 > div:nth-of-type(3)",
+            "text": "Remaining 10 units < minimum acceptable 15 units • Protected threshold",
+            "fontPx": 13.5,
+            "time": 5.5,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s2-row-3 > div:nth-of-type(3)",
+            "text": "Partial delivery not permitted • Plain-English audit reason stored",
+            "fontPx": 13.5,
+            "time": 6.125,
+            "seconds": 2.625
+          },
+          {
+            "selector": "#s4-diff-1 > span:nth-of-type(1)",
+            "text": "Fulfilled 30/30",
+            "fontPx": 13.5,
+            "time": 13.75,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#s4-diff-2 > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "Deferred",
+            "fontPx": 13.5,
+            "time": 14.375,
+            "seconds": 3.125
+          },
+          {
+            "selector": "#s4-diff-2 > div:nth-of-type(2) > span:nth-of-type(3)",
+            "text": "Fulfilled 25/25",
+            "fontPx": 13.5,
+            "time": 14.375,
+            "seconds": 3.125
+          },
+          {
+            "selector": "#s4-diff-3 > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "Deferred",
+            "fontPx": 13.5,
+            "time": 14.875,
+            "seconds": 2.625
+          },
+          {
+            "selector": "#s4-diff-3 > div:nth-of-type(2) > span:nth-of-type(3)",
+            "text": "Fulfilled 20/20",
+            "fontPx": 13.5,
+            "time": 14.875,
+            "seconds": 2.625
+          },
+          {
+            "selector": "div.card-topbar-left > span:nth-of-type(2)",
+            "text": "Automated Facility • Priority Routing",
+            "fontPx": 13.89,
+            "time": 0.5,
+            "seconds": 3.375
+          },
+          {
+            "selector": "div.card-topbar > span:nth-of-type(1)",
+            "text": "Real-time Dispatch",
+            "fontPx": 13.89,
+            "time": 0.5,
+            "seconds": 3.375
+          },
+          {
+            "selector": "#s1-iso > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "Priority route active • 11 Storage bays monitored",
+            "fontPx": 13.89,
+            "time": 0.5,
+            "seconds": 3.375
+          },
+          {
+            "selector": "#s1-iso > div:nth-of-type(3) > span:nth-of-type(2)",
+            "text": "Zero over-allocation",
+            "fontPx": 13.89,
+            "time": 0.5,
+            "seconds": 3.375
+          },
+          {
+            "selector": "#s3-ai-card > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Order #102 • GAUGE-P300",
+            "fontPx": 13.96,
+            "time": 9,
+            "seconds": 4.125
+          },
+          {
+            "selector": "#chrome-status-text",
+            "text": "01 • INVENTORY SCARCITY CONFLICT",
+            "fontPx": 14,
+            "time": 0,
+            "seconds": 22
+          },
+          {
+            "selector": "#s2-queue-card > div:nth-of-type(5) > span:nth-of-type(1)",
+            "text": "Deterministic resolution",
+            "fontPx": 14,
+            "time": 4,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#s2-queue-card > div:nth-of-type(5) > span:nth-of-type(2)",
+            "text": "Zero over-allocation",
+            "fontPx": 14,
+            "time": 4,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#s4-diff-summary",
+            "text": "2 IMPROVEMENTS • 75 / 75 FULFILLED",
+            "fontPx": 14,
+            "time": 13.375,
+            "seconds": 4.125
+          },
+          {
+            "selector": "#s4-kpis > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Overall Fill Rate",
+            "fontPx": 14,
+            "time": 15.25,
+            "seconds": 2.25
+          },
+          {
+            "selector": "#s4-kpis > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "Active Catalog Items",
+            "fontPx": 14,
+            "time": 15.375,
+            "seconds": 2.125
+          },
+          {
+            "selector": "#s4-kpis > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "Proactive Shortage Alerts",
+            "fontPx": 14,
+            "time": 15.5,
+            "seconds": 2
+          },
+          {
+            "selector": "#s1-eyebrow > span:nth-of-type(1)",
+            "text": "GAUGE-P300",
+            "fontPx": 15,
+            "time": 0.25,
+            "seconds": 3.625
+          },
+          {
+            "selector": "#s1-eyebrow > span:nth-of-type(3)",
+            "text": "SCARCITY CONFLICT DETECTED",
+            "fontPx": 15,
+            "time": 0.25,
+            "seconds": 3.625
+          },
+          {
+            "selector": "#s2-eyebrow",
+            "text": "DETERMINISTIC ENGINE",
+            "fontPx": 15,
+            "time": 4,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#s2-rule-1 > div:nth-of-type(1)",
+            "text": "01",
+            "fontPx": 15,
+            "time": 4.5,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#s2-rule-2 > div:nth-of-type(1)",
+            "text": "02",
+            "fontPx": 15,
+            "time": 5,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#s2-rule-3 > div:nth-of-type(1)",
+            "text": "03",
+            "fontPx": 15,
+            "time": 5.5,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s3-eyebrow",
+            "text": "GOVERNED AI CO-PILOT",
+            "fontPx": 15,
+            "time": 8.875,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#s3-audit-seal > span:nth-of-type(1)",
+            "text": "✓ AUTHORIZED ADMIN APPROVAL STAMPED",
+            "fontPx": 15,
+            "time": 11.5,
+            "seconds": 1.625
+          },
+          {
+            "selector": "#s3-audit-seal > span:nth-of-type(2)",
+            "text": "AUDIT LOG SAVED",
+            "fontPx": 15,
+            "time": 11.5,
+            "seconds": 1.625
+          },
+          {
+            "selector": "div.s4-top > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "SIMULATION LAB & IMPACT ANALYZER",
+            "fontPx": 15,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#s4-sandbox-badge > span:nth-of-type(1)",
+            "text": "✓ In-Memory Sandbox — Zero live mutation",
+            "fontPx": 15,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#s2-status-1",
+            "text": "Fulfilled 30/30",
+            "fontPx": 16,
+            "time": 4.5,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#s2-status-2",
+            "text": "Deferred 0/25 (min 15)",
+            "fontPx": 16,
+            "time": 5.5,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s2-status-3",
+            "text": "Deferred 0/20 (no partial)",
+            "fontPx": 16,
+            "time": 6.125,
+            "seconds": 2.625
+          },
+          {
+            "selector": "#s5-pills > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "Deterministic Rules",
+            "fontPx": 16,
+            "time": 18.75,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s5-pills > div:nth-of-type(2) > span:nth-of-type(2)",
+            "text": "Human-Governed AI",
+            "fontPx": 16,
+            "time": 18.875,
+            "seconds": 3.125
+          },
+          {
+            "selector": "#s5-pills > div:nth-of-type(3) > span:nth-of-type(2)",
+            "text": "Zero-Mutation Simulations",
+            "fontPx": 16,
+            "time": 19,
+            "seconds": 3
+          },
+          {
+            "selector": "div.btn-override",
+            "text": "Modify & Override",
+            "fontPx": 16.95,
+            "time": 9,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.stock-pill",
+            "text": "/ 40 on hand",
+            "fontPx": 18,
+            "time": 4,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#s2-stock-remaining",
+            "text": "40",
+            "fontPx": 18,
+            "time": 4,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#s2-rule-1 > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Approved Priority Tier",
+            "fontPx": 18,
+            "time": 4.5,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#s2-rule-2 > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Promised Delivery Date",
+            "fontPx": 18,
+            "time": 5,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#s2-rule-3 > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Order Arrival & Min Acceptable",
+            "fontPx": 18,
+            "time": 5.5,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s3-approve-label",
+            "text": "Approve Priority",
+            "fontPx": 18.8,
+            "time": 9,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.evidence-quote",
+            "text": "“Refinery line inspection requires GAUGE-P300 before Friday shutdown window.”",
+            "fontPx": 18.94,
+            "time": 9,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.scenario-pill > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Pressure Gauge Pro (GAUGE-P300)",
+            "fontPx": 19,
+            "time": 13.375,
+            "seconds": 4.125
+          },
+          {
+            "selector": "#s4-diff-1 > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Charlie · Order #103",
+            "fontPx": 19,
+            "time": 13.75,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#s4-diff-2 > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Alice · Order #101",
+            "fontPx": 19,
+            "time": 14.375,
+            "seconds": 3.125
+          },
+          {
+            "selector": "#s4-diff-3 > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Bob · Order #102",
+            "fontPx": 19,
+            "time": 14.875,
+            "seconds": 2.625
+          },
+          {
+            "selector": "#s2-row-1 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Charlie · Order #103",
+            "fontPx": 20,
+            "time": 4.5,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#s2-row-2 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Alice · Order #101",
+            "fontPx": 20,
+            "time": 5.5,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s2-row-3 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Bob · Order #102",
+            "fontPx": 20,
+            "time": 6.125,
+            "seconds": 2.625
+          },
+          {
+            "selector": "#s3-p1",
+            "text": "AI never modifies order_priorities directly",
+            "fontPx": 20,
+            "time": 9.375,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#s3-p2",
+            "text": "Rule-based fallback when AI service is offline",
+            "fontPx": 20,
+            "time": 10,
+            "seconds": 3.125
+          },
+          {
+            "selector": "#s3-p3",
+            "text": "Immutable audit trail for every approval & override",
+            "fontPx": 20,
+            "time": 10.5,
+            "seconds": 2.625
+          },
+          {
+            "selector": "div.ai-rec-row > div:nth-of-type(2) > span:nth-of-type(2)",
+            "text": "HIGH",
+            "fontPx": 23.93,
+            "time": 9,
+            "seconds": 4.125
+          },
+          {
+            "selector": "#s2-desc",
+            "text": "Every order item is sorted and fulfilled atomically using deterministic business rules — never guesswork.",
+            "fontPx": 24,
+            "time": 4.25,
+            "seconds": 4.5
+          },
+          {
+            "selector": "#s3-desc",
+            "text": "OrderWise uses Groq Llama-3 to evaluate order notes — while enforcing a mandatory human approval gate before stock priorities change.",
+            "fontPx": 24,
+            "time": 9.125,
+            "seconds": 4
+          },
+          {
+            "selector": "#s5-sub",
+            "text": "AI recommends. Business rules validate. Authorized humans approve. OrderWise allocates and explains.",
+            "fontPx": 25,
+            "time": 18.125,
+            "seconds": 3.875
+          },
+          {
+            "selector": "div.scenario-pill > div:nth-of-type(2)",
+            "text": "+50 units",
+            "fontPx": 26,
+            "time": 13.375,
+            "seconds": 4.125
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"OrderWise uses Groq Llama-3 to evaluate order notes — whi...\" (20 words) is on screen 3.97 s (±0.01 s), under its 4.88 s floor: hold it about 0.5 s + 0.3 s a word (6.50 s here) before it leaves or changes; see references/motion.md.",
+        "text": "OrderWise uses Groq Llama-3 to evaluate order notes — while enforcing a mandatory human approval gate before stock priorities change.",
+        "selector": "#s3-desc",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 96,
+          "y": 530.14,
+          "width": 648.58,
+          "height": 100.02999999999997
+        },
+        "time": 9.102,
+        "words": 20,
+        "seconds": 3.969,
+        "floorSeconds": 4.875,
+        "measured": [
+          {
+            "time": 8.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 8.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 9,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 9.125,
+            "opacity": 0.52,
+            "heightPx": 100
+          },
+          {
+            "time": 9.25,
+            "opacity": 0.98,
+            "heightPx": 100
+          },
+          {
+            "time": 9.375,
+            "opacity": 1,
+            "heightPx": 100
+          },
+          {
+            "time": 9.5,
+            "opacity": 1,
+            "heightPx": 100
+          },
+          {
+            "time": 12.625,
+            "opacity": 1,
+            "heightPx": 100
+          },
+          {
+            "time": 12.75,
+            "opacity": 1,
+            "heightPx": 100
+          },
+          {
+            "time": 12.875,
+            "opacity": 1,
+            "heightPx": 100
+          },
+          {
+            "time": 13,
+            "opacity": 0.84,
+            "heightPx": 100
+          },
+          {
+            "time": 13.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 13.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 13.375,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Active Catalog Items 15 items Industrial components & sen...\" (8 words) is on screen 2.13 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Active Catalog Items 15 items Industrial components & sensors",
+        "selector": "#s4-kpis > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 706.33,
+          "y": 771.24,
+          "width": 241.81000000000006,
+          "height": 106
+        },
+        "time": 15.305,
+        "words": 8,
+        "seconds": 2.133,
+        "floorSeconds": 2.175,
+        "measured": [
+          {
+            "time": 15,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.375,
+            "opacity": 0.89,
+            "heightPx": 106
+          },
+          {
+            "time": 15.5,
+            "opacity": 1,
+            "heightPx": 106
+          },
+          {
+            "time": 15.625,
+            "opacity": 1,
+            "heightPx": 106
+          },
+          {
+            "time": 15.75,
+            "opacity": 1,
+            "heightPx": 106
+          },
+          {
+            "time": 17,
+            "opacity": 1,
+            "heightPx": 106
+          },
+          {
+            "time": 17.125,
+            "opacity": 1,
+            "heightPx": 106
+          },
+          {
+            "time": 17.25,
+            "opacity": 1,
+            "heightPx": 106
+          },
+          {
+            "time": 17.375,
+            "opacity": 0.81,
+            "heightPx": 106
+          },
+          {
+            "time": 17.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 17.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 17.75,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Proactive Shortage Alerts 1 critical GAUGE-P300 flagged b...\" (11 words) is on screen 2.00 s (±0.01 s), under its 2.85 s floor: hold it about 0.5 s + 0.3 s a word (3.80 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Proactive Shortage Alerts 1 critical GAUGE-P300 flagged below reorder point",
+        "selector": "#s4-kpis > div:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1289.66,
+          "y": 771.57,
+          "width": 296.39999999999986,
+          "height": 106
+        },
+        "time": 15.438,
+        "words": 11,
+        "seconds": 2,
+        "floorSeconds": 2.85,
+        "measured": [
+          {
+            "time": 15.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.5,
+            "opacity": 0.87,
+            "heightPx": 106
+          },
+          {
+            "time": 15.625,
+            "opacity": 0.99,
+            "heightPx": 106
+          },
+          {
+            "time": 15.75,
+            "opacity": 1,
+            "heightPx": 106
+          },
+          {
+            "time": 15.875,
+            "opacity": 1,
+            "heightPx": 106
+          },
+          {
+            "time": 17,
+            "opacity": 1,
+            "heightPx": 106
+          },
+          {
+            "time": 17.125,
+            "opacity": 1,
+            "heightPx": 106
+          },
+          {
+            "time": 17.25,
+            "opacity": 1,
+            "heightPx": 106
+          },
+          {
+            "time": 17.375,
+            "opacity": 0.81,
+            "heightPx": 106
+          },
+          {
+            "time": 17.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 17.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 17.75,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 176
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

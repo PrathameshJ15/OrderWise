@@ -137,12 +137,12 @@ describe('Frontend Phase 7: Admin Operations & Dashboard UI Tests', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Pressure Gauge Pro')).toBeInTheDocument();
-      expect(screen.getByText('GAUGE-P300')).toBeInTheDocument();
+      expect(screen.getAllByText('Pressure Gauge Pro').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('GAUGE-P300').length).toBeGreaterThan(0);
     });
 
     // Click Adjust Stock button
-    const adjustBtn = screen.getByRole('button', { name: /Adjust Stock/i });
+    const adjustBtn = screen.getAllByRole('button', { name: /Adjust Stock/i })[0];
     fireEvent.click(adjustBtn);
 
     expect(screen.getByText(/Adjust Physical Inventory/i)).toBeInTheDocument();
@@ -200,13 +200,13 @@ describe('Frontend Phase 7: Admin Operations & Dashboard UI Tests', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('#701')).toBeInTheDocument();
-      expect(screen.getByText('Alice Customer')).toBeInTheDocument();
-      expect(screen.getByText(/HIGH/i)).toBeInTheDocument();
+      expect(screen.getAllByText('#701').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('Alice Customer').length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/HIGH/i).length).toBeGreaterThan(0);
     });
 
     // Click Confirm button
-    const confirmBtn = screen.getByRole('button', { name: /Confirm/i });
+    const confirmBtn = screen.getAllByRole('button', { name: /Confirm/i })[0];
     fireEvent.click(confirmBtn);
 
     await waitFor(() => {

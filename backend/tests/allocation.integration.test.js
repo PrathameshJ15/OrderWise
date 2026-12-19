@@ -229,7 +229,7 @@ describe('Phase 5 Allocation Engine — Integration & End-to-End API Tests', () 
           .set('Authorization', `Bearer ${aliceToken}`);
 
         expect(res.status).toBe(200);
-        expect(res.body.data.id).toBe(aliceOrderId);
+        expect(Number(res.body.data.id)).toBe(Number(aliceOrderId));
         expect(Array.isArray(res.body.data.items)).toBe(true);
 
         const gaugeItem = res.body.data.items.find((i) => Number(i.product_id) === gaugeProductId);

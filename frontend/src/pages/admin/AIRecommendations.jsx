@@ -80,7 +80,6 @@ export default function AIRecommendations() {
   const fetchForecasts = useCallback(async (alpha = forecastAlpha) => {
     setForecastLoading(true);
     try {
-      await ensureAdminAuth();
       const res = await apiClient.get(`/intelligence/forecast?alpha=${alpha}`);
       setForecasts(res.data?.data?.forecasts || res.data?.forecasts || []);
     } catch (err) {
@@ -90,29 +89,10 @@ export default function AIRecommendations() {
     }
   }, [forecastAlpha]);
 
-  // Auth helper: ensures token exists for admin demo
-  const ensureAdminAuth = async () => {
-    let token = localStorage.getItem('orderwise_token');
-    if (!token) {
-      try {
-        const res = await apiClient.post('/auth/login', {
-          email: 'admin@orderwise.com',
-          password: 'Admin123!',
-        });
-        if (res.data?.token) {
-          localStorage.setItem('orderwise_token', res.data.token);
-        }
-      } catch (err) {
-        console.warn('Auto-login error:', err);
-      }
-    }
-  };
-
   const fetchOrders = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      await ensureAdminAuth();
       const res = await apiClient.get('/orders');
       setOrders(res.data?.orders || []);
     } catch (err) {
@@ -155,7 +135,6 @@ export default function AIRecommendations() {
     setChatLoading(true);
 
     try {
-      await ensureAdminAuth();
       const history = chatMessages.slice(-6).map((m) => ({ sender: m.sender, text: m.text }));
       const res = await apiClient.post('/ai/chat', { message: text, history, language: effectiveChatLang });
       const data = res.data?.data || res.data || {};
@@ -354,7 +333,7 @@ export default function AIRecommendations() {
             <span className="text-t2 block text-[11px] font-mono">Total Orders</span>
             <span className="text-2xl font-bold font-mono text-white mt-1 block">{orders.length}</span>
           </div>
-          <div className="p-4 bg-[#2B2010] rounded-card border border-[#5A4210]">
+          <div className="p-4 bg-wa/10 rounded-card border border-wa/40">
             <span className="text-wa block text-[11px] font-mono">Pending AI Review</span>
             <span className="text-2xl font-bold font-mono text-wa mt-1 block">
               {orders.filter((o) => o.latest_recommendation?.status === 'pending').length}
@@ -377,14 +356,14 @@ export default function AIRecommendations() {
 
       {/* Feedback Alerts */}
       {error && (
-        <div className="p-4 bg-[#291313] border border-no/40 text-no rounded-card text-[13px] flex items-center space-x-3">
+        <div className="p-4 bg-no/10 border border-no/40 text-no rounded-card text-[13px] flex items-center space-x-3">
           <AlertTriangle className="w-5 h-5 flex-shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {successMessage && (
-        <div className="p-4 bg-[#102416] border border-ok/40 text-ok rounded-card text-[13px] flex items-center space-x-3">
+        <div className="p-4 bg-ok/10 border border-ok/40 text-ok rounded-card text-[13px] flex items-center space-x-3">
           <CheckCircle className="w-5 h-5 flex-shrink-0" />
           <span>{successMessage}</span>
         </div>
@@ -686,14 +665,14 @@ export default function AIRecommendations() {
           </div>
 
           {/* Non-speculative Disclaimer Banner */}
-          <div className="p-4 rounded-card border border-ac/30 bg-[#241212] flex items-start space-x-3 text-[12px] text-white">
+          <div className="p-4 rounded-card border border-ac/30 bg-ac/10 flex items-start space-x-3 text-[12px] text-t">
             <ShieldAlert className="w-4 h-4 text-ac flex-shrink-0 mt-0.5" />
             <div className="space-y-1">
               <div className="font-mono font-bold text-ac uppercase tracking-wider text-[11px]">
                 EXPERIMENTAL_ESTIMATE &bull; Non-Speculative Predictive Advisory
               </div>
               <p className="text-t2 text-[12px] leading-relaxed">
-                Demand forecasting is an assistive mathematical model designed to highlight potential stockout risks. In accordance with OrderWise deterministic governance, forecasts <strong className="text-white">never trigger automated replenishment or allocation modifications</strong> without authoritative human review and approval.
+                Demand forecasting is an assistive mathematical model designed to highlight potential stockout risks. In accordance with OrderWise deterministic governance, forecasts <strong className="text-t">never trigger automated replenishment or allocation modifications</strong> without authoritative human review and approval.
               </p>
             </div>
           </div>
@@ -703,10 +682,10 @@ export default function AIRecommendations() {
             {forecasts.map((f) => {
               const riskColor =
                 f.shortage_risk_classification === 'SHORTAGE_RISK_HIGH'
-                  ? 'border-no/50 bg-[#2B1515] text-no'
+                  ? 'border-no/50 bg-no/10 text-no'
                   : f.shortage_risk_classification === 'SHORTAGE_RISK_MEDIUM'
-                  ? 'border-wa/50 bg-[#2B2010] text-wa'
-                  : 'border-ok/50 bg-[#102416] text-ok';
+                  ? 'border-wa/50 bg-wa/10 text-wa'
+                  : 'border-ok/50 bg-ok/10 text-ok';
 
               const riskBadgeText =
                 f.shortage_risk_classification === 'SHORTAGE_RISK_HIGH'
@@ -821,7 +800,7 @@ export default function AIRecommendations() {
       ) : (
         <>
           {/* Filter Tabs */}
-          <div className="card-base p-3 flex flex-wrap gap-2">
+          <div className="card-base p-2.5 sm:p-3 flex items-center sm:flex-wrap gap-2 overflow-x-auto touch-scroll">
             {[
               { key: 'all', label: 'All Orders' },
               { key: 'pending', label: 'Pending Review' },
@@ -833,10 +812,10 @@ export default function AIRecommendations() {
               <button
                 key={t.key}
                 onClick={() => setFilter(t.key)}
-                className={`px-4 py-1.5 rounded-pill text-[12px] font-mono transition-colors border ${
+                className={`px-4 py-2 min-h-[40px] sm:min-h-0 sm:py-1.5 rounded-pill text-[12px] font-mono whitespace-nowrap transition-colors border touch-tap ${
                   filter === t.key
                     ? 'border-ac bg-ac text-white font-bold'
-                    : 'border-bd bg-s2 text-t2 hover:text-white'
+                    : 'border-bd bg-s2 text-t2 hover:text-t'
                 }`}
               >
                 {t.label}
@@ -870,7 +849,7 @@ export default function AIRecommendations() {
                     <div className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-bd/60 bg-s2/40">
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="font-mono font-bold text-lg text-white">
+                          <span className="font-mono font-bold text-lg text-t">
                             ORDER #{order.id}
                           </span>
                           <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-pill border border-bd bg-s2 text-t2">
@@ -884,11 +863,11 @@ export default function AIRecommendations() {
                         </div>
 
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-t2">
-                          <span>Customer: <strong className="text-white">{order.customer_name}</strong></span>
+                          <span>Customer: <strong className="text-t">{order.customer_name}</strong></span>
                           <span className="flex items-center gap-1">
                             <Calendar className="w-3.5 h-3.5" />
                             Promised:{' '}
-                            <strong className="text-white font-mono">
+                            <strong className="text-t font-mono">
                               {order.promised_delivery_date
                                 ? new Date(order.promised_delivery_date).toLocaleDateString()
                                 : 'N/A'}
@@ -926,8 +905,9 @@ export default function AIRecommendations() {
 
                         <button
                           onClick={() => toggleExpand(order.id)}
-                          className="p-2 rounded-full border border-bd text-t2 hover:text-white hover:border-white transition-colors"
+                          className="w-11 h-11 sm:w-9 sm:h-9 flex items-center justify-center rounded-full border border-bd text-t2 hover:text-t hover:border-t transition-colors touch-tap"
                           title={isExpanded ? 'Collapse Items' : 'Expand Items'}
+                          aria-label={isExpanded ? 'Collapse Items' : 'Expand Items'}
                         >
                           {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                         </button>
@@ -1026,7 +1006,7 @@ export default function AIRecommendations() {
 
                           {/* Warning Banner */}
                           {rec.warning && (
-                            <div className="p-3.5 bg-[#2B2010] border border-[#5A4210] text-wa rounded-card flex items-start space-x-2 text-[13px]">
+                            <div className="p-3.5 bg-wa/10 border border-wa/40 text-wa rounded-card flex items-start space-x-2 text-[13px]">
                               <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" />
                               <span>{rec.warning}</span>
                             </div>
@@ -1058,11 +1038,11 @@ export default function AIRecommendations() {
                             )}
                           </div>
 
-                          <div className="flex items-center space-x-2">
+                          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
                             {/* Ask AI Chatbot */}
                             <button
                               onClick={() => handleAskAboutOrder(order)}
-                              className="btn-header flex items-center space-x-1.5 px-3 py-1.5 text-[12px]"
+                              className="btn-header flex items-center justify-center space-x-1.5 px-3 py-2 min-h-[44px] sm:min-h-0 sm:py-1.5 text-[12px] touch-tap"
                               title="Ask AI Chatbot to explain this order"
                             >
                               <MessageSquare className="w-3.5 h-3.5 text-ac" />
@@ -1073,7 +1053,7 @@ export default function AIRecommendations() {
                             <button
                               onClick={() => handleApprove(rec)}
                               disabled={actionLoading[`approve-${rec.id}`]}
-                              className="btn-header flex items-center space-x-1.5 px-3.5 py-1.5 text-[12px] font-bold text-ok border-ok/40 hover:bg-ok/10"
+                              className="btn-header flex items-center justify-center space-x-1.5 px-3.5 py-2 min-h-[44px] sm:min-h-0 sm:py-1.5 text-[12px] font-bold text-ok border-ok/40 hover:bg-ok/10 touch-tap"
                             >
                               <CheckCircle className="w-3.5 h-3.5" />
                               <span>Approve</span>
@@ -1083,7 +1063,7 @@ export default function AIRecommendations() {
                             <button
                               onClick={() => openModifyModal(rec)}
                               disabled={actionLoading[`modify-${rec.id}`]}
-                              className="btn-header flex items-center space-x-1.5 px-3.5 py-1.5 text-[12px] font-bold text-wa border-wa/40 hover:bg-wa/10"
+                              className="btn-header flex items-center justify-center space-x-1.5 px-3.5 py-2 min-h-[44px] sm:min-h-0 sm:py-1.5 text-[12px] font-bold text-wa border-wa/40 hover:bg-wa/10 touch-tap"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                               <span>Modify</span>
@@ -1093,7 +1073,7 @@ export default function AIRecommendations() {
                             <button
                               onClick={() => handleReject(rec)}
                               disabled={actionLoading[`reject-${rec.id}`]}
-                              className="btn-header flex items-center space-x-1.5 px-3.5 py-1.5 text-[12px] font-bold text-no border-no/40 hover:bg-no/10"
+                              className="btn-header flex items-center justify-center space-x-1.5 px-3.5 py-2 min-h-[44px] sm:min-h-0 sm:py-1.5 text-[12px] font-bold text-no border-no/40 hover:bg-no/10 touch-tap"
                             >
                               <XCircle className="w-3.5 h-3.5" />
                               <span>Reject</span>

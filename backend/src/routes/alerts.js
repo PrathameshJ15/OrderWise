@@ -2,7 +2,8 @@ const express = require('express');
 const auth = require('../middleware/auth');
 const rbac = require('../middleware/rbac');
 const asyncHandler = require('../middleware/asyncHandler');
-const { successResponse, errorResponse } = require('../utils/response');
+const { successResponse } = require('../utils/response');
+const { isDemoFallbackEnabled } = require('../utils/demoFallback');
 const {
   scanAndGenerateAlerts,
   getAlerts,
@@ -23,7 +24,7 @@ router.use(rbac('admin', 'inventory_manager'));
 router.get(
   '/',
   asyncHandler(async (req, res) => {
-    const { status, severity, alert_type, product_id, page, limit, no_scan } = req.query;
+    const { status, resolved, severity, alert_type, product_id, page, limit, no_scan } = req.query;
 
     if (!no_scan) {
       try {
@@ -33,9 +34,15 @@ router.get(
       }
     }
 
+    // Support ?resolved=false|true filter used by AdminDashboard
+    let resolvedFilter = null;
+    if (resolved === 'false' || resolved === '0') resolvedFilter = false;
+    else if (resolved === 'true' || resolved === '1') resolvedFilter = true;
+
     try {
       const data = await getAlerts({
         status,
+        resolved: resolvedFilter,
         severity,
         alert_type,
         product_id,
@@ -45,6 +52,7 @@ router.get(
 
       return successResponse(res, data);
     } catch (_err) {
+      if (!isDemoFallbackEnabled()) throw _err;
       const demoStore = require('../services/demoStore');
       const demoAlerts = demoStore.getAlerts();
       return successResponse(res, demoAlerts);

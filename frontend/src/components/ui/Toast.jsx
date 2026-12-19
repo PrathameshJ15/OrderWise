@@ -12,8 +12,8 @@ export function Toast({ message, type = 'error', onClose }) {
       aria-live="polite"
       className={`fixed bottom-5 right-5 z-50 flex items-center gap-3 px-5 py-3 rounded-card shadow-2xl text-[14px] border ${
         isError
-          ? 'bg-[#291313] text-no border-no/40'
-          : 'bg-[#102416] text-ok border-ok/40'
+          ? 'bg-no/10 text-no border-no/40'
+          : 'bg-ok/10 text-ok border-ok/40'
       }`}
     >
       {isError ? (
@@ -21,12 +21,12 @@ export function Toast({ message, type = 'error', onClose }) {
       ) : (
         <CheckCircle className="w-5 h-5 text-ok shrink-0" aria-hidden="true" />
       )}
-      <span className="font-medium text-white">{message}</span>
+      <span className="font-medium text-t">{message}</span>
       {onClose && (
         <button
           type="button"
           onClick={onClose}
-          className="ml-2 text-t2 hover:text-white transition-colors focus:outline-none"
+          className="ml-2 text-t2 hover:text-t transition-colors focus:outline-none"
           aria-label="Close notification"
         >
           <X className="w-4 h-4" />

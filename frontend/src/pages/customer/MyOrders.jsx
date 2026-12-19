@@ -87,7 +87,7 @@ export default function MyOrders() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-card border border-no/30 bg-[#291313] text-no text-[13px] flex items-center justify-between">
+        <div className="p-4 rounded-card border border-no/30 bg-no/10 text-no text-[13px] flex items-center justify-between">
           <span>{error}</span>
           <button onClick={() => setError(null)} className="underline hover:text-t">
             Dismiss
@@ -98,13 +98,13 @@ export default function MyOrders() {
       {/* Filter and Search Bar */}
       <div className="card-base flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
         {/* Status Filter Tabs */}
-        <div className="flex items-center space-x-1.5 border border-bd rounded-pill bg-s2 p-1 overflow-x-auto">
+        <div className="flex items-center space-x-1.5 border border-bd rounded-pill bg-s2 p-1 overflow-x-auto touch-scroll">
           {['all', 'pending', 'confirmed', 'allocated', 'partially_allocated', 'cancelled'].map(
             (st) => (
               <button
                 key={st}
                 onClick={() => setStatusFilter(st)}
-                className={`px-3.5 py-1 text-[12px] font-mono font-medium rounded-pill whitespace-nowrap transition-colors ${
+                className={`px-3.5 py-1.5 min-h-[38px] text-[12px] font-mono font-medium rounded-pill whitespace-nowrap transition-colors touch-tap ${
                   statusFilter === st
                     ? 'bg-ac text-white'
                     : 'text-t2 hover:text-t'
@@ -156,8 +156,8 @@ export default function MyOrders() {
           </div>
         </div>
       ) : (
-        <div className="card-base overflow-x-auto p-0">
-          <table className="w-full text-left text-sm border-collapse">
+        <div className="card-base overflow-x-auto mobile-cards-wrap p-0">
+          <table className="w-full text-left text-sm border-collapse mobile-cards-table">
             <thead>
               <tr className="border-b border-bd bg-s2/60 text-t2 font-sans font-medium text-[12px] uppercase tracking-wider">
                 <th className="py-3 px-4">Order ID</th>
@@ -175,30 +175,30 @@ export default function MyOrders() {
                   key={ord.id}
                   className="hover:bg-s2/50 transition-colors group"
                 >
-                  <td className="py-3.5 px-4 font-bold text-t font-mono">
+                  <td data-label="Order ID" className="py-3.5 px-4 font-bold text-t font-mono">
                     <Link to={`/orders/${ord.id}`} className="block hover:text-ac">
                       {`#${ord.id}`}
                     </Link>
                   </td>
-                  <td className="py-3.5 px-3 text-t2 font-mono text-[12px]">
+                  <td data-label="Placed" className="py-3.5 px-3 text-t2 font-mono text-[12px]">
                     {new Date(ord.created_at).toLocaleDateString()}
                   </td>
-                  <td className="py-3.5 px-3 text-t2 font-mono text-[12px]">
+                  <td data-label="Promised" className="py-3.5 px-3 text-t2 font-mono text-[12px]">
                     {ord.promised_delivery_date || 'Standard'}
                   </td>
-                  <td className="py-3.5 px-3 text-right font-mono text-t">
+                  <td data-label="Requested" className="py-3.5 px-3 text-right font-mono text-t">
                     {ord.total_requested ?? ord.total_requested_quantity ?? '—'}
                   </td>
-                  <td className="py-3.5 px-3 text-right font-mono font-semibold text-t">
+                  <td data-label="Allocated" className="py-3.5 px-3 text-right font-mono font-semibold text-t">
                     {ord.total_allocated !== undefined ? ord.total_allocated : (ord.allocated_quantity ?? (ord.status === 'pending' ? '—' : 0))}
                   </td>
-                  <td className="py-3.5 px-3 text-center">
+                  <td data-label="Status" className="py-3.5 px-3 text-center">
                     <StatusPill status={ord.display_status || ord.status} />
                   </td>
-                  <td className="py-3.5 px-4 text-right">
+                  <td data-label="" className="py-3.5 px-4 text-right">
                     <Link
                       to={`/orders/${ord.id}`}
-                      className="btn-header py-1 px-3 text-[13px] font-sans font-medium inline-flex items-center space-x-1"
+                      className="btn-header py-1.5 px-3 min-h-[40px] md:min-h-0 text-[13px] font-sans font-medium inline-flex items-center space-x-1 touch-tap"
                     >
                       <span>View Details</span>
                       <ChevronRight className="h-3 w-3" />

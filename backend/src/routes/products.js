@@ -5,6 +5,7 @@ const { authenticate } = require('../middleware/auth');
 const { authorize } = require('../middleware/rbac');
 const asyncHandler = require('../middleware/asyncHandler');
 const { successResponse, AppError } = require('../utils/response');
+const { isDemoFallbackEnabled } = require('../utils/demoFallback');
 const productService = require('../services/productService');
 
 const router = express.Router();
@@ -33,10 +34,21 @@ router.get(
   '/',
   asyncHandler(async (req, res) => {
     try {
-      const { page, limit, search, active } = req.query;
-      const result = await productService.listProducts({ page, limit, search, active });
-      return successResponse(res, result.products, result.meta);
+      const { page, limit, search, q, active } = req.query;
+      const result = await productService.listProducts({
+        page,
+        limit,
+        search: search !== undefined ? search : (q || ''),
+        active,
+      });
+      return res.status(200).json({
+        success: true,
+        products: result.products,
+        data: result.products,
+        meta: result.meta,
+      });
     } catch (_err) {
+      if (!isDemoFallbackEnabled()) throw _err;
       return successResponse(res, demoStore.getProducts());
     }
   })
@@ -50,6 +62,7 @@ router.get(
       const product = await productService.getProductById(req.params.id);
       return successResponse(res, product);
     } catch (_err) {
+      if (_err?.statusCode || _err instanceof AppError || !isDemoFallbackEnabled()) throw _err;
       const p = demoStore.getProducts().find(item => item.id === Number(req.params.id));
       return successResponse(res, p || demoStore.getProducts()[0]);
     }
@@ -68,7 +81,7 @@ router.post(
       const newProduct = await productService.createProduct(req.body, req.user.userId, meta);
       return successResponse(res, newProduct, undefined, 201);
     } catch (_err) {
-      if (_err.statusCode || _err instanceof AppError) throw _err;
+      if (_err.statusCode || _err instanceof AppError || !isDemoFallbackEnabled()) throw _err;
       const demoProd = {
         id: Math.floor(Math.random() * 900) + 10,
         sku: req.body.sku,

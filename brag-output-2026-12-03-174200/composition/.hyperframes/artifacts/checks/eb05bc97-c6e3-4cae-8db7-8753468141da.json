@@ -1,0 +1,447 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 8,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "duplicate_media_discovery_risk",
+        "severity": "warning",
+        "message": "Detected 2 matching img entries with the same source/start/duration.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\jadha\\OneDrive\\Desktop\\OrderWise\\brag-output-2026-12-03-174200\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Avoid duplicated media nodes that can be discovered twice during compilation."
+      },
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 659 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\jadha\\OneDrive\\Desktop\\OrderWise\\brag-output-2026-12-03-174200\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split coherent scenes or layers into separate .html files under compositions/, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 5 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\jadha\\OneDrive\\Desktop\\OrderWise\\brag-output-2026-12-03-174200\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into separate .html files under compositions/ and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\jadha\\OneDrive\\Desktop\\OrderWise\\brag-output-2026-12-03-174200\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-2\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-2",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\jadha\\OneDrive\\Desktop\\OrderWise\\brag-output-2026-12-03-174200\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-2\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-3\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-3",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\jadha\\OneDrive\\Desktop\\OrderWise\\brag-output-2026-12-03-174200\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-3\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-4\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-4",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\jadha\\OneDrive\\Desktop\\OrderWise\\brag-output-2026-12-03-174200\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-4\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-5\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-5",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\jadha\\OneDrive\\Desktop\\OrderWise\\brag-output-2026-12-03-174200\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-5\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "duration": 22,
+    "samples": [
+      1.222,
+      3.667,
+      6.111,
+      8.556,
+      11,
+      13.444,
+      15.889,
+      18.333,
+      20.778
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 0,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.222,
+      6.111,
+      11,
+      15.889,
+      20.778
+    ],
+    "checked": 56,
+    "passed": 56
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 24 text elements stay under it for 0.5 s or more, the smallest \"✓ ADMIN APPROVAL STAMPED\" at 20 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "✓ ADMIN APPROVAL STAMPED",
+        "selector": "#s3-audit-seal > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 990.58,
+          "y": 743.85,
+          "width": 288,
+          "height": 27
+        },
+        "time": 11.5,
+        "times": [
+          4.5,
+          4.5,
+          4.5,
+          5,
+          5.5,
+          5.5,
+          5.5,
+          6.125,
+          6.125,
+          9,
+          9,
+          9.375,
+          10,
+          10.5,
+          11.5,
+          11.5,
+          13.25,
+          13.375,
+          13.75,
+          14.125,
+          14.5,
+          18.75,
+          18.875,
+          19
+        ],
+        "fontPx": 20,
+        "floorPx": 28,
+        "seconds": 1.625,
+        "elements": [
+          {
+            "selector": "#s3-audit-seal > span:nth-of-type(1)",
+            "text": "✓ ADMIN APPROVAL STAMPED",
+            "fontPx": 20,
+            "time": 11.5,
+            "seconds": 1.625
+          },
+          {
+            "selector": "#s3-audit-seal > span:nth-of-type(2)",
+            "text": "AUDITED",
+            "fontPx": 20,
+            "time": 11.5,
+            "seconds": 1.625
+          },
+          {
+            "selector": "#s4-sandbox-badge > span:nth-of-type(1)",
+            "text": "✓ In-Memory Sandbox — Zero live mutation",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#s3-approve-label",
+            "text": "Approve Priority",
+            "fontPx": 21.77,
+            "time": 9,
+            "seconds": 4.125
+          },
+          {
+            "selector": "#s2-status-1",
+            "text": "Fulfilled 30/30",
+            "fontPx": 22,
+            "time": 4.5,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#s2-status-2",
+            "text": "Deferred 0/25",
+            "fontPx": 22,
+            "time": 5.5,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s2-status-3",
+            "text": "Deferred 0/20",
+            "fontPx": 22,
+            "time": 6.125,
+            "seconds": 2.625
+          },
+          {
+            "selector": "div.scenario-pill > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "GAUGE-P300",
+            "fontPx": 22,
+            "time": 13.375,
+            "seconds": 4.125
+          },
+          {
+            "selector": "#s4-diff-1 > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Charlie · #103",
+            "fontPx": 22,
+            "time": 13.75,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#s4-diff-2 > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Alice · #101",
+            "fontPx": 22,
+            "time": 14.125,
+            "seconds": 3.375
+          },
+          {
+            "selector": "#s4-diff-3 > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Bob · #102",
+            "fontPx": 22,
+            "time": 14.5,
+            "seconds": 3
+          },
+          {
+            "selector": "#s5-pills > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "Deterministic Rules",
+            "fontPx": 22,
+            "time": 18.75,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s5-pills > div:nth-of-type(2) > span:nth-of-type(2)",
+            "text": "Human-Governed AI",
+            "fontPx": 22,
+            "time": 18.875,
+            "seconds": 3.125
+          },
+          {
+            "selector": "#s5-pills > div:nth-of-type(3) > span:nth-of-type(2)",
+            "text": "Zero-Mutation Simulations",
+            "fontPx": 22,
+            "time": 19,
+            "seconds": 3
+          },
+          {
+            "selector": "div.evidence-quote",
+            "text": "“Turbine line maintenance needs GAUGE-P300 Friday.”",
+            "fontPx": 23.93,
+            "time": 9,
+            "seconds": 4.125
+          },
+          {
+            "selector": "#s2-rule-1 > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Approved Priority Tier",
+            "fontPx": 24,
+            "time": 4.5,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#s2-row-1 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Charlie · #103",
+            "fontPx": 24,
+            "time": 4.5,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#s2-rule-2 > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Promised Delivery Date",
+            "fontPx": 24,
+            "time": 5,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#s2-rule-3 > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Order Arrival & Min Qty",
+            "fontPx": 24,
+            "time": 5.5,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s2-row-2 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Alice · #101",
+            "fontPx": 24,
+            "time": 5.5,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s2-row-3 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Bob · #102",
+            "fontPx": 24,
+            "time": 6.125,
+            "seconds": 2.625
+          },
+          {
+            "selector": "#s3-p1",
+            "text": "AI never updates priorities directly",
+            "fontPx": 24,
+            "time": 9.375,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#s3-p2",
+            "text": "Rule-based fallback offline",
+            "fontPx": 24,
+            "time": 10,
+            "seconds": 3.125
+          },
+          {
+            "selector": "#s3-p3",
+            "text": "Immutable audit log per decision",
+            "fontPx": 24,
+            "time": 10.5,
+            "seconds": 2.625
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 176
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

@@ -364,8 +364,8 @@ export default function AdminDashboard() {
               No orders waiting for allocation. All queues cleared.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-[13px] border-collapse">
+            <div className="overflow-x-auto mobile-cards-wrap">
+              <table className="w-full text-left text-[13px] border-collapse mobile-cards-table">
                 <thead>
                   <tr className="border-b border-bd text-t2 text-[11px] font-mono uppercase">
                     <th className="py-2 px-2">Order #</th>
@@ -378,19 +378,19 @@ export default function AdminDashboard() {
                 <tbody className="divide-y divide-bd/50">
                   {pendingOrders.map((ord) => (
                     <tr key={ord.id} className="hover:bg-s2/40 transition-colors">
-                      <td className="py-2.5 px-2 font-mono font-bold text-t">
+                      <td data-label="Order" className="py-2.5 px-2 font-mono font-bold text-t">
                         #{ord.id}
                       </td>
-                      <td className="py-2.5 px-2 text-t truncate max-w-[140px]">
+                      <td data-label="Customer" className="py-2.5 px-2 text-t truncate max-w-[140px]">
                         {ord.customer_name || 'Customer'}
                       </td>
-                      <td className="py-2.5 px-2 text-right font-mono text-t">
+                      <td data-label="Requested" className="py-2.5 px-2 text-right font-mono text-t">
                         {ord.total_requested_quantity || ord.requested_quantity || '—'}
                       </td>
-                      <td className="py-2.5 px-2 text-center">
+                      <td data-label="Status" className="py-2.5 px-2 text-center">
                         <StatusPill status={ord.status} />
                       </td>
-                      <td className="py-2.5 px-2 text-right">
+                      <td data-label="" className="py-2.5 px-2 text-right">
                         <Link
                           to="/admin/allocation"
                           className="text-ac hover:underline text-[12px] font-medium"
@@ -479,8 +479,8 @@ export default function AdminDashboard() {
             </Link>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-[13px] border-collapse">
+          <div className="overflow-x-auto mobile-cards-wrap">
+            <table className="w-full text-left text-[13px] border-collapse mobile-cards-table">
               <thead>
                 <tr className="border-b border-bd text-t2 text-[11px] font-mono uppercase">
                   <th className="py-2 px-3">Run ID</th>
@@ -494,18 +494,18 @@ export default function AdminDashboard() {
               <tbody className="divide-y divide-bd/50">
                 {recentRuns.map((r) => (
                   <tr key={r.id} className="hover:bg-s2/40 transition-colors">
-                    <td className="py-2.5 px-3 font-mono font-bold text-t">#{r.id}</td>
-                    <td className="py-2.5 px-3 text-t2 font-mono text-[12px]">
+                    <td data-label="Run" className="py-2.5 px-3 font-mono font-bold text-t">#{r.id}</td>
+                    <td data-label="Executed" className="py-2.5 px-3 text-t2 font-mono text-[12px]">
                       {new Date(r.created_at).toLocaleString()}
                     </td>
-                    <td className="py-2.5 px-3 text-t">{r.initiated_by_name || 'Admin'}</td>
-                    <td className="py-2.5 px-3 font-mono text-t">{r.total_items_considered || '—'}</td>
-                    <td className="py-2.5 px-3 text-center">
+                    <td data-label="By" className="py-2.5 px-3 text-t">{r.initiated_by_name || 'Admin'}</td>
+                    <td data-label="Items" className="py-2.5 px-3 font-mono text-t">{r.total_items_considered || '—'}</td>
+                    <td data-label="Status" className="py-2.5 px-3 text-center">
                       <span className="text-[11px] font-mono px-2 py-0.5 rounded-pill bg-ok/10 text-ok border border-ok/30">
                         {r.status || 'completed'}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3 text-right">
+                    <td data-label="" className="py-2.5 px-3 text-right">
                       <Link
                         to="/admin/allocation"
                         className="text-ac hover:underline text-[12px] font-medium"

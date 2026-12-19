@@ -4,6 +4,7 @@ const auth = require('../middleware/auth');
 const rbac = require('../middleware/rbac');
 const asyncHandler = require('../middleware/asyncHandler');
 const { successResponse, errorResponse } = require('../utils/response');
+const { isDemoFallbackEnabled } = require('../utils/demoFallback');
 const { PRIORITY_RANKS } = require('../services/aiService');
 
 const router = express.Router();
@@ -83,6 +84,7 @@ router.post(
     try {
       client = await pool.connect();
     } catch (_dbErr) {
+      if (!isDemoFallbackEnabled()) throw _dbErr;
       return successResponse(res, {
         approval: {
           id: 1,

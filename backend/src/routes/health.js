@@ -1,14 +1,13 @@
 /**
  * health.js — GET /api/health (shallow) and GET /api/health/deep
  *
- * Shallow:  fast ping, always returns 200 (used by load balancers).
+ * Shallow:  fast DB-aware check; returns 200 when DB is healthy, 503 when degraded (used by load balancers).
  * Deep:     checks DB connectivity + Groq AI reachability + in-process metrics.
  *           Returns 200 when healthy, 503 when any critical dependency is down.
  */
 
 const express = require('express');
 const { checkDbHealth } = require('../config/db');
-const { successResponse } = require('../utils/response');
 const asyncHandler = require('../middleware/asyncHandler');
 const { env } = require('../config/env');
 const { getMetrics } = require('../utils/metrics');
@@ -20,13 +19,18 @@ router.get(
   '/',
   asyncHandler(async (req, res) => {
     const dbStatus = await checkDbHealth();
-    return successResponse(res, {
-      status: dbStatus.connected ? 'healthy' : 'degraded',
-      service: 'orderwise-backend',
-      timestamp: new Date().toISOString(),
-      uptime_seconds: Math.floor(process.uptime()),
-      environment: env.NODE_ENV,
-      database: dbStatus,
+    const isHealthy = Boolean(dbStatus.connected);
+    const httpStatus = isHealthy ? 200 : 503;
+    return res.status(httpStatus).json({
+      success: isHealthy,
+      data: {
+        status: isHealthy ? 'healthy' : 'degraded',
+        service: 'orderwise-backend',
+        timestamp: new Date().toISOString(),
+        uptime_seconds: Math.floor(process.uptime()),
+        environment: env.NODE_ENV,
+        database: dbStatus,
+      },
     });
   })
 );
@@ -54,7 +58,11 @@ router.get(
     // 2. AI (Groq) — just probe the base URL with a HEAD request (no tokens consumed)
     try {
       const groqKey = env.GROQ_API_KEY || process.env.GROQ_API_KEY;
-      if (groqKey && groqKey !== 'your_groq_api_key_here') {
+      const isGroqConfigured =
+        Boolean(groqKey) &&
+        groqKey !== 'your_groq_api_key_here' &&
+        groqKey !== 'mock_or_pending_groq_key';
+      if (isGroqConfigured) {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 3000);
         try {

@@ -1,12 +1,12 @@
 const express = require('express');
-const { pool, query } = require('../config/db');
+const { query } = require('../config/db');
 const auth = require('../middleware/auth');
 const rbac = require('../middleware/rbac');
 const asyncHandler = require('../middleware/asyncHandler');
 const { successResponse, errorResponse, AppError } = require('../utils/response');
 const orderService = require('../services/orderService');
-const eventHub = require('../services/eventHub');
 const demoStore = require('../services/demoStore');
+const { isDemoFallbackEnabled } = require('../utils/demoFallback');
 
 const router = express.Router();
 
@@ -284,6 +284,10 @@ router.get('/my', auth, async (req, res) => {
       data: { orders: filteredOrders },
     });
   } catch (_err) {
+    if (!isDemoFallbackEnabled()) {
+      console.error('GET /api/orders/my error:', _err);
+      return errorResponse(res, 'Failed to fetch orders', 'INTERNAL_SERVER_ERROR', undefined, 500);
+    }
     const demoOrders = demoStore.getOrders(req.user?.userId);
     return res.status(200).json({
       success: true,
@@ -327,11 +331,15 @@ router.get('/:id', auth, async (req, res) => {
       }
       orderRow = orderRes.rows[0];
     } catch (_dbErr) {
+      if (!isDemoFallbackEnabled()) {
+        console.error('GET /api/orders/:id error:', _dbErr);
+        return errorResponse(res, 'Failed to fetch order details', 'INTERNAL_SERVER_ERROR', undefined, 500);
+      }
       const demoOrder = demoStore.getOrderById(orderId);
       if (!demoOrder) {
         return errorResponse(res, 'Order not found', 'NOT_FOUND', undefined, 404);
       }
-      if (req.user.role !== 'admin' && Number(demoOrder.customer_id) !== Number(req.user.userId)) {
+      if (!['admin', 'inventory_manager'].includes(req.user.role) && Number(demoOrder.customer_id) !== Number(req.user.userId)) {
         return errorResponse(res, 'Access denied. You can only view your own orders.', 'FORBIDDEN', undefined, 403);
       }
       return res.status(200).json({
@@ -342,7 +350,7 @@ router.get('/:id', auth, async (req, res) => {
     }
 
     // Customer Isolation Check: customer cannot view another customer's data!
-    if (req.user.role !== 'admin' && Number(orderRow.customer_id) !== Number(req.user.userId)) {
+    if (!['admin', 'inventory_manager'].includes(req.user.role) && Number(orderRow.customer_id) !== Number(req.user.userId)) {
       return errorResponse(res, 'Access denied. You can only view your own orders.', 'FORBIDDEN', undefined, 403);
     }
 
@@ -418,6 +426,9 @@ router.get('/:id', auth, async (req, res) => {
         requested_quantity: Number(item.requested_quantity),
         minimum_acceptable_quantity: Number(item.minimum_acceptable_quantity),
         partial_delivery_allowed: item.partial_delivery_allowed,
+        allocated_quantity: latestAllocation ? latestAllocation.allocated_quantity : null,
+        allocation_status: latestAllocation ? latestAllocation.status : null,
+        allocation_explanation: latestAllocation ? (latestAllocation.raw_explanation || latestAllocation.explanation) : null,
         latest_allocation: latestAllocation,
       };
     });
@@ -564,6 +575,9 @@ router.patch(
       }).catch(() => {});
       return successResponse(res, confirmed);
     } catch (_err) {
+      if (_err?.statusCode || _err instanceof AppError || !isDemoFallbackEnabled()) {
+        throw _err;
+      }
       const confirmed = demoStore.confirmOrder(req.params.id);
       const resObj = confirmed || { id: Number(req.params.id), status: 'confirmed', customer_id: 3 };
       eventHub.broadcastEvent({
@@ -598,7 +612,7 @@ router.patch(
       }).catch(() => {});
       return successResponse(res, cancelled);
     } catch (_err) {
-      if (_err.statusCode || _err instanceof AppError) {
+      if (_err.statusCode || _err instanceof AppError || !isDemoFallbackEnabled()) {
         throw _err;
       }
       const ord = demoStore.getOrderById(req.params.id);
@@ -657,170 +671,73 @@ router.patch(
 );
 
 // POST /api/orders - Customer creates a new multi-line order
-router.post('/', auth, async (req, res) => {
-  let client;
-  try {
+router.post(
+  '/',
+  auth,
+  asyncHandler(async (req, res) => {
     const customerId = req.user.userId;
-    const { promised_delivery_date, business_notes, items } = req.body;
+    const rawItems = req.body.items;
 
-    if (!items || !Array.isArray(items) || items.length === 0) {
+    if (!rawItems || !Array.isArray(rawItems) || rawItems.length === 0) {
       return errorResponse(res, 'At least one order item is required', 'VALIDATION_ERROR', undefined, 400);
     }
 
-    // Validate all items
-    for (let i = 0; i < items.length; i++) {
-      const it = items[i];
-      const prodId = it.product_id || it.productId;
-      if (!prodId) {
-        return errorResponse(res, `Item at index ${i} is missing product_id`, 'VALIDATION_ERROR', undefined, 400);
-      }
-      const rawReqQty = it.requested_quantity !== undefined ? it.requested_quantity : it.requestedQuantity;
-      const reqQty = parseInt(rawReqQty, 10);
-      if (isNaN(reqQty) || reqQty <= 0) {
-        return errorResponse(res, `Item ${i + 1} requested quantity must be greater than 0`, 'VALIDATION_ERROR', undefined, 400);
-      }
-      
-      const partialAllowed = it.partial_delivery_allowed !== undefined
-        ? it.partial_delivery_allowed !== false
-        : (it.partialDeliveryAllowed !== false);
+    const normalizedItems = rawItems.map((it) => ({
+      productId: it.productId ?? it.product_id,
+      requestedQuantity: it.requestedQuantity ?? it.requested_quantity,
+      minimumAcceptableQuantity: it.minimumAcceptableQuantity ?? it.minimum_acceptable_quantity,
+      partialDeliveryAllowed:
+        it.partialDeliveryAllowed !== undefined
+          ? it.partialDeliveryAllowed
+          : it.partial_delivery_allowed !== undefined
+          ? it.partial_delivery_allowed
+          : true,
+    }));
 
-      const rawMinQty = it.minimum_acceptable_quantity !== undefined
-        ? it.minimum_acceptable_quantity
-        : it.minimumAcceptableQuantity;
+    const promisedDeliveryDate = req.body.promisedDeliveryDate ?? req.body.promised_delivery_date ?? null;
+    const businessNotes = req.body.businessNotes ?? req.body.business_notes ?? '';
+    const idempotencyKey = req.get('Idempotency-Key') || req.headers['idempotency-key'] || null;
+    const reqMeta = { ip: req.ip, userAgent: req.headers['user-agent'] };
 
-      const minQty = rawMinQty !== undefined && rawMinQty !== null
-        ? parseInt(rawMinQty, 10)
-        : (partialAllowed ? 1 : reqQty);
-
-      if (isNaN(minQty) || minQty <= 0) {
-        return errorResponse(res, `Item ${i + 1} minimum quantity must be greater than 0`, 'VALIDATION_ERROR', undefined, 400);
-      }
-
-      if (minQty > reqQty) {
-        return errorResponse(
-          res,
-          `Item ${i + 1} minimum acceptable quantity (${minQty}) cannot exceed requested quantity (${reqQty})`,
-          'VALIDATION_ERROR',
-          undefined,
-          400
-        );
-      }
-
-      if (!partialAllowed && minQty !== reqQty) {
-        return errorResponse(
-          res,
-          `Item ${i + 1} does not allow partial delivery, so minimum acceptable quantity must equal requested quantity`,
-          'VALIDATION_ERROR',
-          undefined,
-          400
-        );
-      }
-    }
-
+    let created;
     try {
-      client = await pool.connect();
-    } catch (_connErr) {
-      const created = demoStore.createOrder(
+      created = await orderService.createOrder(
+        { items: normalizedItems, promisedDeliveryDate, businessNotes },
+        customerId,
+        idempotencyKey,
+        reqMeta
+      );
+    } catch (err) {
+      if ((err && err.statusCode) || !isDemoFallbackEnabled()) {
+        throw err;
+      }
+      created = demoStore.createOrder(
         customerId,
         req.user.name || 'Customer',
         req.user.email || 'customer@demo.com',
-        { items, promised_delivery_date, notes: business_notes }
+        { items: normalizedItems, promised_delivery_date: promisedDeliveryDate, notes: businessNotes }
       );
-      return res.status(201).json({
-        success: true,
-        order: created,
-        data: created,
-      });
     }
 
-    // Begin transaction
-    await client.query('BEGIN');
-
-    // Insert order
-    const orderInsert = await client.query(
-      `INSERT INTO orders (customer_id, status, promised_delivery_date, business_notes)
-       VALUES ($1, 'pending', $2, $3)
-       RETURNING id, customer_id, status, promised_delivery_date, business_notes, created_at, updated_at`,
-      [customerId, promised_delivery_date || null, business_notes || null]
-    );
-
-    const order = orderInsert.rows[0];
-
-    // Insert order items
-    const insertedItems = [];
-    for (const it of items) {
-      const prodId = it.product_id || it.productId;
-      const rawReq = it.requested_quantity !== undefined ? it.requested_quantity : it.requestedQuantity;
-      const reqQty = parseInt(rawReq, 10);
-      const partialAllowed = it.partial_delivery_allowed !== undefined
-        ? it.partial_delivery_allowed !== false
-        : (it.partialDeliveryAllowed !== false);
-      const rawMin = it.minimum_acceptable_quantity !== undefined
-        ? it.minimum_acceptable_quantity
-        : it.minimumAcceptableQuantity;
-      const minQty = rawMin !== undefined && rawMin !== null
-        ? parseInt(rawMin, 10)
-        : (partialAllowed ? 1 : reqQty);
-
-      const itemInsert = await client.query(
-        `INSERT INTO order_items (order_id, product_id, requested_quantity, minimum_acceptable_quantity, partial_delivery_allowed)
-         VALUES ($1, $2, $3, $4, $5)
-         RETURNING id, order_id, product_id, requested_quantity, minimum_acceptable_quantity, partial_delivery_allowed, created_at`,
-        [order.id, prodId, reqQty, minQty, partialAllowed]
-      );
-
-      const prodRes = await client.query(`SELECT name, sku, unit FROM products WHERE id = $1`, [prodId]);
-      const prod = prodRes.rows[0] || {};
-
-      insertedItems.push({
-        ...itemInsert.rows[0],
-        id: Number(itemInsert.rows[0].id),
-        product_id: Number(itemInsert.rows[0].product_id),
-        product_name: prod.name || '',
-        product_sku: prod.sku || '',
-        product_unit: prod.unit || 'units',
-        latest_allocation: null, // explicit: no allocation yet!
-      });
+    const isReplay = Boolean(created._idempotentReplay);
+    if (isReplay) {
+      delete created._idempotentReplay;
     }
 
-    // Create default order priority
-    await client.query(
-      `INSERT INTO order_priorities (order_id, approved_priority, priority_rank, notes)
-       VALUES ($1, 'MEDIUM', 2, 'Default customer order submission')
-       ON CONFLICT (order_id) DO NOTHING`,
-      [order.id]
-    );
-
-    await client.query('COMMIT');
-
-    const resultOrder = {
-      id: Number(order.id),
-      customer_id: Number(order.customer_id),
-      status: 'pending',
-      approved_priority: 'MEDIUM',
-      promised_delivery_date: order.promised_delivery_date,
-      business_notes: order.business_notes,
-      created_at: order.created_at,
-      items: insertedItems,
+    const normalizedCreated = {
+      ...created,
+      id: Number(created.id),
+      customer_id: Number(created.customer_id),
     };
 
-    return res.status(201).json({
+    return res.status(isReplay ? 200 : 201).json({
       success: true,
-      order: resultOrder,
-      data: resultOrder,
+      order: normalizedCreated,
+      data: normalizedCreated,
+      ...(isReplay ? { meta: { idempotentReplay: true } } : {}),
     });
-  } catch (err) {
-    if (client) {
-      await client.query('ROLLBACK').catch(() => {});
-    }
-    console.error('Create order error:', err);
-    return errorResponse(res, err.message, 'INTERNAL_SERVER_ERROR', undefined, 500);
-  } finally {
-    if (client) {
-      client.release();
-    }
-  }
-});
+  })
+);
 
 // GET /api/orders - All orders with filters (customer sees own, admin/manager sees all)
 router.get('/', auth, async (req, res) => {
@@ -860,6 +777,11 @@ router.get('/', auth, async (req, res) => {
       sql += ` AND o.status = $${params.length}`;
     }
 
+    if (product_id) {
+      params.push(Number(product_id));
+      sql += ` AND EXISTS (SELECT 1 FROM order_items oi WHERE oi.order_id = o.id AND oi.product_id = $${params.length})`;
+    }
+
     sql += ` ORDER BY o.created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`;
     params.push(parseInt(limit, 10), offset);
 
@@ -875,6 +797,10 @@ router.get('/', auth, async (req, res) => {
       data: rows,
     });
   } catch (_err) {
+    if (!isDemoFallbackEnabled()) {
+      console.error('GET /api/orders error:', _err);
+      return errorResponse(res, 'Failed to fetch orders', 'INTERNAL_SERVER_ERROR', undefined, 500);
+    }
     const demoOrders = req.user?.role === 'customer'
       ? demoStore.getOrders(req.user?.userId)
       : demoStore.getOrders();

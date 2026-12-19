@@ -40,27 +40,8 @@ export default function Alerts() {
   const [filterType, setFilterType] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Ensure Admin/Manager Auth
-  const ensureAuth = async () => {
-    let token = localStorage.getItem('orderwise_token');
-    if (!token) {
-      try {
-        const res = await apiClient.post('/auth/login', {
-          email: 'admin@orderwise.com',
-          password: 'Admin123!',
-        });
-        if (res.data?.token) {
-          localStorage.setItem('orderwise_token', res.data.token);
-        }
-      } catch (err) {
-        console.warn('Auto-login error:', err);
-      }
-    }
-  };
-
   const fetchAlerts = async () => {
     try {
-      await ensureAuth();
       const res = await apiClient.get('/alerts');
       const data = res.data || {};
       setAlerts(data.alerts || []);
@@ -78,7 +59,6 @@ export default function Alerts() {
     setScanning(true);
     setError(null);
     try {
-      await ensureAuth();
       await apiClient.post('/alerts/scan');
       await fetchAlerts();
     } catch (err) {
@@ -229,7 +209,7 @@ export default function Alerts() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-card border border-no/40 bg-[#291313] text-no text-[13px] flex items-center space-x-2">
+        <div className="p-4 rounded-card border border-no/40 bg-no/10 text-no text-[13px] flex items-center space-x-2">
           <AlertCircle className="w-4 h-4 flex-shrink-0" />
           <span>{error}</span>
         </div>
@@ -239,7 +219,7 @@ export default function Alerts() {
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <button
           onClick={() => { setFilterStatus('ALL'); setFilterSeverity('critical'); }}
-          className="p-4 rounded-card border border-[#5A4210] bg-[#2B2010] text-left hover:border-wa transition-all"
+          className="p-4 rounded-card border border-wa/40 bg-wa/10 text-left hover:border-wa transition-all"
         >
           <div className="text-[11px] font-mono text-wa flex items-center justify-between">
             <span>Critical Unresolved</span>
@@ -408,7 +388,7 @@ export default function Alerts() {
                   isResolved
                     ? 'opacity-60 border-bd/40'
                     : isCritical
-                    ? 'border-no/50 bg-[#161616]'
+                    ? 'border-no/50 bg-no/5'
                     : ''
                 }`}
               >

@@ -16,6 +16,7 @@ import Register from './pages/Register';
 import Pricing from './pages/Pricing';
 import Solutions from './pages/Solutions';
 import Security from './pages/Security';
+import OAuthCallback from './pages/OAuthCallback';
 import NotFound from './pages/NotFound';
 
 // Customer Pages
@@ -49,14 +50,19 @@ function App() {
           <NotificationProvider>
           <BrowserRouter>
             <Routes>
-              {/* Public Routes */}
+              {/* Public Landing & Authentication Gateway */}
               <Route path="/" element={<Home />} />
               <Route path="/home" element={<Home />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
-              <Route path="/pricing" element={<Pricing />} />
-              <Route path="/solutions" element={<Solutions />} />
-              <Route path="/security" element={<Security />} />
+              <Route path="/auth/callback" element={<OAuthCallback />} />
+
+              {/* Authenticated Info Pages (require Sign In / Sign Up first) */}
+              <Route element={<ProtectedRoute />}>
+                <Route path="/pricing" element={<Pricing />} />
+                <Route path="/solutions" element={<Solutions />} />
+                <Route path="/security" element={<Security />} />
+              </Route>
 
               {/* Customer Portal Protected Routes */}
               <Route

@@ -6,6 +6,7 @@ const { successResponse, errorResponse } = require('../utils/response');
 const intelligenceService = require('../services/intelligenceService');
 const allocationEngine = require('../services/allocationEngine');
 const demoStore = require('../services/demoStore');
+const { isDemoFallbackEnabled } = require('../utils/demoFallback');
 
 const router = express.Router();
 
@@ -57,11 +58,14 @@ router.get(
     try {
       runData = await allocationEngine.getAllocationRunById(runId);
     } catch (_err) {
+      if (!isDemoFallbackEnabled()) {
+        throw _err;
+      }
       runData = demoStore.getRunDetails(runId);
     }
 
     if (!runData || !runData.run) {
-      return errorResponse(res, `Allocation run #${runId} not found for explainability synthesis`, 'NOT_FOUND', 404);
+      return errorResponse(res, `Allocation run #${runId} not found for explainability synthesis`, 'NOT_FOUND', {}, 404);
     }
 
     const explanation = intelligenceService.generateRunExplanation(runData.run, runData.results || []);

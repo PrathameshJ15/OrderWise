@@ -21,7 +21,8 @@
 | **Phase I (Premium 3D Visual Layer)** | 100% | 100% Complete | 🟢 Operational |
 | **Light Mode & Theme Toggle** | 100% | 100% Complete | 🟢 Operational |
 | **Full Navigation & Route Integration**| 100% | 100% Interconnected | 🟢 Integrated |
-| **Frontend Test Suite** | 100% Pass | 67/67 Passed (16/16 Test Files) | 🟢 Passing |
+| **Frontend Test Suite** | 100% Pass | 72/72 Passed (16/16 Test Files) | 🟢 Passing |
+| **Phase 27 (Guided Cinematic 3D Flythrough)** | 100% | 7-Stage Flythrough Verified | 🟢 Operational |
 | **Pure Backend Unit Tests** | 100% Pass | 18/18 Allocation Pure Passed | 🟢 Passing |
 | **Production Vite Build** | 0 Errors | Clean Chunks (7.65s) | 🟢 Verified |
 | **Phase 25 (3D Warehouse Digital Twin)** | 100% | 100% Complete & Verified | 🟢 Operational |
@@ -31,6 +32,36 @@
 | **OWASP Security & RBAC Hardening** | 100% | 100% Enforced | 🟢 Secured |
 
 ---
+
+
+---
+
+## 🎬 Phase 27 — Guided Cinematic 3D Warehouse Flythrough
+
+### Overview
+Implemented a guided, cinematic, user-controlled 3D camera journey through the OrderWise digital twin warehouse without altering underlying simulation logic, geometry, or backend allocation determinism.
+
+### 7 Sequential Cinematic Stages Delivered
+1. **Stage 1: Full Warehouse Overview**: 30° axonometric perspective establishing the entire industrial facility, structural trusses, and thoroughfares.
+2. **Stage 2: Warehouse Entrance**: Approach to external inbound freight loading bay, dock doors, and roller conveyor receiving staging.
+3. **Stage 3: Enter Warehouse**: Transitioning through the receiving portal onto the high-durability polished concrete epoxy floor.
+4. **Stage 4: Aisle Exploration**: Navigating along the central transit artery flanking safety hazard lines and the autonomous AGV navigation route.
+5. **Stage 5: Storage Zone**: Smooth approach into the active simulation focal zone (e.g., Zone C - Pressure Gauges / Scarce product).
+6. **Stage 6: Rack Inspection**: Telemetry examination of heavy-duty 3-tier industrial racking, orange load beams, wire decking, and upright footplates.
+7. **Stage 7: Product-Level Inspection**: Macro SKU telemetry focus on packaging, revealing the interactive HUD with baseline on-hand, simulated demand, allocation rate, and net delta, complete with Return to Overview action.
+
+### Interactive Flythrough Controls
+- **Start Tour / Exit Tour**: Dedicated toggle button in the top header toolbar.
+- **Stage Navigation**: `Next Stage` and `Previous Stage` buttons with smooth lerping.
+- **Stepped Stage Buttons (1-7)**: Instant jumping to any stage with aria-label support.
+- **Pause & Resume**: Controls the 6.5s automatic stage progression timer.
+- **Reset Camera**: Safely restores the standard isometric view.
+- **2D Fallback Synchronization**: When WebGL is unavailable, the 2D floorplan synchronizes with the tour and highlights the target zone.
+
+### Verification & Testing
+- **Frontend Tests**: 72/72 tests passing across all 16 test files (`npm --prefix frontend test`).
+- **Production Build**: 0 errors, clean chunks built in 12.59s (`npm --prefix frontend run build`).
+- **Pure Backend Tests**: 18/18 allocation engine tests passing.
 
 ## 🏭 Advanced 3D Industrial Digital Twin Upgrade (Simulation Lab)
 

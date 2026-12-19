@@ -156,6 +156,8 @@ describe('Phase 2 Database Schema, Constraints & Governance Tests', () => {
     async () => {
       const testUrl = 'postgresql://orderwise_user:password@localhost:5432/orderwise_test';
       await expect(resetTestDatabase(testUrl)).resolves.not.toThrow();
+      // Re-seed so subsequent test files in the same run have baseline demo data
+      await seed();
     },
     60000
   );

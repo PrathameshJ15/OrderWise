@@ -92,7 +92,7 @@ export default function IsometricWarehouseVisual() {
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
       onTouchCancel={handleTouchEnd}
-      className="relative w-full rounded-[14px] bg-s border border-[#2A2A2A] overflow-hidden select-none transition-all duration-300 ease-out"
+      className="relative w-full rounded-[14px] bg-s border border-bd overflow-hidden select-none touch-pan-y transition-all duration-300 ease-out"
       style={{
         transform: prefersReducedMotion
           ? 'none'
@@ -113,20 +113,20 @@ export default function IsometricWarehouseVisual() {
       />
 
       {/* Top Header Strip inside Card */}
-      <div className="relative z-10 flex items-center justify-between px-5 py-3 border-b border-[#2A2A2A] bg-s/90 backdrop-blur-sm">
-        <div className="flex items-center space-x-2">
-          <span className="w-2 h-2 rounded-full bg-[#E50914] inline-block animate-pulse" />
-          <span className="text-[12px] font-mono text-t2 tracking-wide">
+      <div className="relative z-10 flex items-center justify-between gap-2 px-4 sm:px-5 py-3 border-b border-bd bg-s/90 backdrop-blur-sm">
+        <div className="flex items-center space-x-2 min-w-0">
+          <span className="w-2 h-2 rounded-full bg-ac inline-block shrink-0" />
+          <span className="text-[11px] sm:text-[12px] font-mono text-t2 tracking-wide truncate">
             Automated Facility &bull; Priority Routing
           </span>
         </div>
-        <span className="text-[11px] font-mono text-t2">
+        <span className="text-[11px] font-mono text-t2 shrink-0">
           Real-time Dispatch
         </span>
       </div>
 
       {/* Exact Isometric SVG Canvas matching docs/reference/orderwise-3d-hero.svg */}
-      <div className="relative w-full aspect-[667/560] min-h-[300px] flex items-center justify-center p-2 sm:p-4">
+      <div className="relative w-full aspect-[667/560] min-h-[250px] sm:min-h-[300px] flex items-center justify-center p-2 sm:p-4">
         <svg
           viewBox="-333 -268 667 618"
           className="w-full h-full overflow-visible select-none"
@@ -317,10 +317,10 @@ export default function IsometricWarehouseVisual() {
       </div>
 
       {/* Bottom Subtext Strip */}
-      <div className="px-5 py-2.5 bg-s2/60 border-t border-[#2A2A2A] flex items-center justify-between text-[11px] font-mono text-t2">
+      <div className="px-5 py-2.5 bg-s2/60 border-t border-bd flex items-center justify-between text-[11px] font-mono text-t2">
         <div className="flex items-center space-x-3">
           <span className="flex items-center space-x-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#E50914] inline-block" />
+            <span className="w-2 h-2 rounded-full bg-ac inline-block" />
             <span>Priority route active</span>
           </span>
           <span className="hidden sm:inline text-t2/50">&bull;</span>

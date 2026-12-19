@@ -1,6 +1,7 @@
 const { query } = require('../config/db');
 const logger = require('../utils/logger');
 const emailService = require('./emailService');
+const { isDemoFallbackEnabled } = require('../utils/demoFallback');
 
 /**
  * Event Types:
@@ -179,7 +180,11 @@ class EventNotificationHub {
           [uid, type, title, message, JSON.stringify(data)]
         );
       }
-    } catch {
+    } catch (err) {
+      if (!isDemoFallbackEnabled()) {
+        logger.error(`[SSE] Failed to persist notification: ${err.message}`);
+        return;
+      }
       // DB offline fallback: write into inMemoryNotifications
       if (recipientUserIds.size === 0) {
         // Fallback for role-based admin
@@ -229,7 +234,8 @@ class EventNotificationHub {
       const notifications = res.rows;
       const unreadCount = notifications.filter((n) => !n.read).length;
       return { notifications, unreadCount };
-    } catch {
+    } catch (err) {
+      if (!isDemoFallbackEnabled()) throw err;
       // In-memory fallback
       const list = this.inMemoryNotifications.filter(
         (n) => n.user_id === userId || (user.role === 'admin' && n.role === 'admin')
@@ -257,7 +263,8 @@ class EventNotificationHub {
         );
       }
       return true;
-    } catch {
+    } catch (err) {
+      if (!isDemoFallbackEnabled()) throw err;
       // In-memory fallback
       if (notificationId === 'all') {
         this.inMemoryNotifications.forEach((n) => {

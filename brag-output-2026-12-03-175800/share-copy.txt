@@ -1,0 +1,1 @@
+75 units ordered. Only 40 in stock. OrderWise solves competing order allocation with deterministic business rules, human-approved AI priorities, and zero-mutation what-if simulations.

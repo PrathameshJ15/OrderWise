@@ -177,7 +177,7 @@ export default function ProductManagement() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-card border border-no/30 bg-[#291313] text-no text-[13px] flex items-center justify-between">
+        <div className="p-4 rounded-card border border-no/30 bg-no/10 text-no text-[13px] flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>

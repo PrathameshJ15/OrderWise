@@ -1,3 +1,4 @@
+/* global vi */
 const request = require('supertest');
 const app = require('../src/app');
 const { query, pool } = require('../src/config/db');

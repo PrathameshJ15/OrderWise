@@ -55,7 +55,8 @@ export default function NotificationBell() {
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         title="Notifications & Live Activity"
-        className="relative p-2 rounded-full border border-bd bg-s hover:border-t text-t2 hover:text-t transition-colors flex items-center justify-center cursor-pointer"
+        aria-label="Notifications and Live Activity"
+        className="relative w-11 h-11 sm:w-9 sm:h-9 rounded-full border border-bd bg-s hover:border-t text-t2 hover:text-t transition-colors flex items-center justify-center cursor-pointer touch-tap"
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
@@ -67,7 +68,7 @@ export default function NotificationBell() {
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 max-h-[80vh] flex flex-col bg-s border border-bd rounded-card shadow-2xl z-50 text-t overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+        <div className="fixed inset-x-3 top-[4.5rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 max-h-[75dvh] flex flex-col bg-s border border-bd rounded-card shadow-2xl z-50 text-t overflow-hidden ow-drawer-down">
           {/* Header */}
           <div className="p-3.5 border-b border-bd flex items-center justify-between bg-s2/40">
             <div className="flex items-center space-x-2">

@@ -48,7 +48,7 @@ jobs:
         working-directory: ./backend
         env:
           DATABASE_URL: postgresql://orderwise_user:password@localhost:5432/orderwise_test
-        run: npm run migrate up
+        run: npm run migrate
 
       - name: Seed Demo Data
         working-directory: ./backend

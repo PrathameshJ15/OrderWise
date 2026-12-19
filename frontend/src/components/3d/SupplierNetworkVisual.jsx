@@ -18,10 +18,10 @@ export default function SupplierNetworkVisual({ suppliers = [] }) {
   // Check if real supplier data exists
   if (!suppliers || suppliers.length === 0) {
     return (
-      <div className="card-base p-6 text-center text-[#A8A8A8] border border-[#2A2A2A]">
-        <Info className="h-6 w-6 text-[#A8A8A8]/60 mx-auto mb-2" />
-        <div className="font-mono text-[13px] text-white">Skipped: no real data.</div>
-        <div className="text-[12px] text-[#A8A8A8] mt-1">
+      <div className="card-base p-6 text-center text-t2 border border-bd">
+        <Info className="h-6 w-6 text-muted mx-auto mb-2" />
+        <div className="font-mono text-[13px] text-t">Skipped: no real data.</div>
+        <div className="text-[12px] text-t2 mt-1">
           Supplier performance network requires empirical PO receipts. Zero fabricated data displayed.
         </div>
       </div>
@@ -33,14 +33,14 @@ export default function SupplierNetworkVisual({ suppliers = [] }) {
 
   return (
     <div className="card-base p-6 space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#2A2A2A] pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-bd pb-3">
         <div className="flex items-center space-x-2">
-          <Truck className="h-4 w-4 text-[#E50914]" />
-          <h3 className="text-[16px] font-bold text-white">
+          <Truck className="h-4 w-4 text-ac" />
+          <h3 className="text-[16px] font-bold text-t">
             Isometric Inbound Supplier Ingestion Network
           </h3>
         </div>
-        <span className="text-[11px] font-mono text-[#A8A8A8] bg-[#232323] px-2.5 py-0.5 rounded-full border border-[#2A2A2A] self-start sm:self-auto">
+        <span className="text-[11px] font-mono text-t2 bg-s2 px-2.5 py-0.5 rounded-full border border-bd self-start sm:self-auto">
           {validSuppliers.length} Verified Vendors Connected
         </span>
       </div>
@@ -160,9 +160,9 @@ export default function SupplierNetworkVisual({ suppliers = [] }) {
         )}
       </div>
 
-      <div className="flex items-center justify-between text-[11px] font-mono text-[#A8A8A8] pt-1">
+      <div className="flex items-center justify-between text-[11px] font-mono text-t2 pt-1">
         <span>Line weight proportional to on-time delivery rate</span>
-        <span className="text-[#4ADE80]">Active Ingestion Route</span>
+        <span className="text-ok">Active Ingestion Route</span>
       </div>
     </div>
   );

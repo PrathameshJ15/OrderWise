@@ -42,7 +42,7 @@ describe('Phase 4 Core Business APIs Tests', () => {
     let createdProductId;
 
     it('GET /api/products returns paginated list with inventory metrics', async () => {
-      const res = await request(app).get('/api/products?page=1&limit=10');
+      const res = await request(app).get('/api/products?page=1&limit=100');
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(Array.isArray(res.body.data)).toBe(true);
@@ -111,6 +111,13 @@ describe('Phase 4 Core Business APIs Tests', () => {
       // Verify product is inactive
       const checkRes = await request(app).get(`/api/products/${createdProductId}`);
       expect(checkRes.body.data.active).toBe(false);
+    });
+    afterAll(async () => {
+      if (createdProductId) {
+        await query('DELETE FROM inventory_movements WHERE product_id = $1', [createdProductId]);
+        await query('DELETE FROM inventory WHERE product_id = $1', [createdProductId]);
+        await query('DELETE FROM products WHERE id = $1', [createdProductId]);
+      }
     });
   });
 

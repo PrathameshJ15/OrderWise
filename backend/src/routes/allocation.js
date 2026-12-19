@@ -5,6 +5,7 @@ const { authenticate } = require('../middleware/auth');
 const { authorize } = require('../middleware/rbac');
 const asyncHandler = require('../middleware/asyncHandler');
 const { successResponse, errorResponse } = require('../utils/response');
+const { isDemoFallbackEnabled } = require('../utils/demoFallback');
 const allocationEngine = require('../services/allocationEngine');
 const { query } = require('../config/db');
 
@@ -58,7 +59,9 @@ router.post(
 
       if (!dryRun) {
         // Collect impacted customer IDs from touched orders if available
-        const affectedCustomerIds = result.affectedCustomerIds || [3, 4, 5];
+        const affectedCustomerIds = Array.isArray(result.affectedCustomerIds)
+          ? result.affectedCustomerIds
+          : [];
         eventHub.broadcastEvent({
           type: 'allocation_completed',
           title: `Allocation Run #${result.run?.id || 'New'} Completed`,
@@ -75,10 +78,10 @@ router.post(
 
       return successResponse(res, result, undefined, 200);
     } catch (_err) {
-      console.error('runAllocationEngine error:', _err);
-      if (process.env.NODE_ENV === 'test') {
+      if (_err?.statusCode || !isDemoFallbackEnabled()) {
         throw _err;
       }
+      console.error('runAllocationEngine error (demo fallback):', _err);
       const outcome = demoStore.runAllocation({ product_ids: productIds, dry_run: dryRun, notes });
 
       if (!dryRun) {
@@ -111,8 +114,13 @@ router.get(
       const status = req.query.status || null;
 
       const data = await allocationEngine.getAllocationRuns({ page, limit, status });
-      return successResponse(res, data.runs || data);
+      return successResponse(
+        res,
+        data.runs || data,
+        data.pagination ? { pagination: data.pagination } : undefined
+      );
     } catch (_err) {
+      if (!isDemoFallbackEnabled()) throw _err;
       return successResponse(res, demoStore.getRuns());
     }
   })
@@ -127,6 +135,7 @@ router.get(
       const data = await allocationEngine.getAllocationRunById(runId);
       return successResponse(res, data);
     } catch (_err) {
+      if (_err?.statusCode || !isDemoFallbackEnabled()) throw _err;
       return successResponse(res, demoStore.getRunDetails(req.params.id));
     }
   })

@@ -1,15 +1,17 @@
 const app = require('./app');
 const { env } = require('./config/env');
+const { closePool } = require('./config/db');
 const logger = require('./utils/logger');
-const { startEmbeddedPostgres } = require('./db/embedded');
 
 async function start() {
-  // In development/local mode, ensure embedded postgres is active if postgres is on localhost
+  // In development/local mode, ensure embedded postgres is active if postgres is on localhost.
+  // Lazy-require so production Docker builds (npm ci --omit=dev) do not load devDependencies.
   if (
     env.NODE_ENV !== 'production' &&
     (!env.DATABASE_URL || env.DATABASE_URL.includes('localhost') || env.DATABASE_URL.includes('127.0.0.1'))
   ) {
     try {
+      const { startEmbeddedPostgres } = require('./db/embedded');
       await startEmbeddedPostgres();
     } catch (err) {
       logger.warn(`Embedded PostgreSQL startup check: ${err.message}`);
@@ -31,11 +33,28 @@ async function start() {
     }
   });
 
-  // Graceful shutdown
+  // Graceful shutdown: close HTTP server and PostgreSQL connection pool
+  let shuttingDown = false;
   const shutdown = (signal) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
     logger.info(`${signal} signal received: closing HTTP server`);
-    server.close(() => {
+
+    const forceTimer = setTimeout(() => {
+      logger.warn('Graceful shutdown timed out; forcing exit.');
+      process.exit(1);
+    }, 5000);
+    if (typeof forceTimer.unref === 'function') forceTimer.unref();
+
+    server.close(async () => {
       logger.info('HTTP server closed');
+      try {
+        await closePool();
+        logger.info('PostgreSQL connection pool closed');
+      } catch (err) {
+        logger.warn(`Error closing PostgreSQL pool: ${err.message}`);
+      }
+      clearTimeout(forceTimer);
       process.exit(0);
     });
   };

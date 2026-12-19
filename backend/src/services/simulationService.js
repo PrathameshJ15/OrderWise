@@ -21,7 +21,7 @@ async function fetchLiveSnapshot() {
   const client = await pool.connect();
 
   try {
-    await client.query('BEGIN TRANSACTION READ ONLY;');
+    await client.query('BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;');
 
     // 1. Fetch products & inventory
     const invRes = await client.query(`
@@ -127,32 +127,47 @@ function applyScenarioMutations(baseInventory, baseItems, scenarioType, scenario
     switch (sType) {
       case 'inventory_increase': {
         const pId = Number(sIn.product_id ?? sIn.productId);
-        const qty = Number(sIn.quantity) || 0;
-        const entry = simStockMap.get(pId);
-        if (entry) {
-          entry.on_hand_quantity += qty;
-          appliedDescriptions.push(`Increased stock of ${entry.product_name || entry.sku} by ${qty} units.`);
+        const qty = Number(sIn.quantity);
+        if (isNaN(pId) || !simStockMap.has(pId)) {
+          throw new AppError(`Product ID ${sIn.product_id ?? sIn.productId} not found in inventory for simulation`, 'NOT_FOUND', 404);
         }
+        if (isNaN(qty) || qty <= 0) {
+          throw new AppError('Inventory increase quantity must be a positive integer', 'VALIDATION_ERROR', 400);
+        }
+        const entry = simStockMap.get(pId);
+        entry.on_hand_quantity += qty;
+        appliedDescriptions.push(`Increased stock of ${entry.product_name || entry.sku} by ${qty} units.`);
         break;
       }
 
       case 'inventory_decrease': {
         const pId = Number(sIn.product_id ?? sIn.productId);
-        const qty = Number(sIn.quantity) || 0;
-        const entry = simStockMap.get(pId);
-        if (entry) {
-          entry.on_hand_quantity = Math.max(0, entry.on_hand_quantity - qty);
-          appliedDescriptions.push(`Decreased stock of ${entry.product_name || entry.sku} by ${qty} units.`);
+        const qty = Number(sIn.quantity);
+        if (isNaN(pId) || !simStockMap.has(pId)) {
+          throw new AppError(`Product ID ${sIn.product_id ?? sIn.productId} not found in inventory for simulation`, 'NOT_FOUND', 404);
         }
+        if (isNaN(qty) || qty <= 0) {
+          throw new AppError('Inventory decrease quantity must be a positive integer', 'VALIDATION_ERROR', 400);
+        }
+        const entry = simStockMap.get(pId);
+        entry.on_hand_quantity = Math.max(0, entry.on_hand_quantity - qty);
+        appliedDescriptions.push(`Decreased stock of ${entry.product_name || entry.sku} by ${qty} units.`);
         break;
       }
 
       case 'demand_surge': {
         const percent = Number(sIn.surge_percent ?? sIn.surgePercent) || 0;
+        if (percent < -99) {
+          throw new AppError('Demand surge percent cannot be less than -99%', 'VALIDATION_ERROR', 400);
+        }
         const targetPid = sIn.product_id || sIn.productId ? Number(sIn.product_id || sIn.productId) : null;
+        if (targetPid && !simStockMap.has(targetPid)) {
+          throw new AppError(`Target product ID ${targetPid} not found for demand surge simulation`, 'NOT_FOUND', 404);
+        }
         simItems.forEach((item) => {
           if (!targetPid || Number(item.product_id) === targetPid) {
-            item.requested_quantity = Math.ceil(item.requested_quantity * (1 + percent / 100));
+            const multiplier = Math.max(0.01, 1 + percent / 100);
+            item.requested_quantity = Math.max(1, Math.ceil(item.requested_quantity * multiplier));
           }
         });
         appliedDescriptions.push(`Simulated ${percent}% demand surge${targetPid ? ` on product #${targetPid}` : ' across all products'}.`);
@@ -161,7 +176,13 @@ function applyScenarioMutations(baseInventory, baseItems, scenarioType, scenario
 
       case 'supplier_delay': {
         const targetPid = sIn.product_id || sIn.productId ? Number(sIn.product_id || sIn.productId) : null;
+        if (targetPid && !simStockMap.has(targetPid)) {
+          throw new AppError(`Target product ID ${targetPid} not found for supplier delay simulation`, 'NOT_FOUND', 404);
+        }
         const delayDays = Number(sIn.delay_days || sIn.delayDays || 14);
+        if (delayDays <= 0) {
+          throw new AppError('Supplier delay days must be greater than zero', 'VALIDATION_ERROR', 400);
+        }
         simItems.forEach((item) => {
           if (!targetPid || Number(item.product_id) === targetPid) {
             if (item.promised_delivery_date) {
@@ -177,13 +198,15 @@ function applyScenarioMutations(baseInventory, baseItems, scenarioType, scenario
 
       case 'priority_change': {
         const orderId = Number(sIn.order_id ?? sIn.orderId);
+        const matchingOrders = simItems.filter((item) => Number(item.order_id) === orderId);
+        if (matchingOrders.length === 0) {
+          throw new AppError(`Order #${orderId} not found among active orders eligible for simulation`, 'NOT_FOUND', 404);
+        }
         const newPriority = (sIn.hypothetical_priority || sIn.hypotheticalPriority || sIn.new_priority || 'critical').toLowerCase();
         const newRank = priorityToRank(newPriority);
-        simItems.forEach((item) => {
-          if (Number(item.order_id) === orderId) {
-            item.approved_priority = newPriority;
-            item.priority_rank = newRank;
-          }
+        matchingOrders.forEach((item) => {
+          item.approved_priority = newPriority;
+          item.priority_rank = newRank;
         });
         appliedDescriptions.push(`Changed Order #${orderId} priority to ${newPriority.toUpperCase()}.`);
         break;
@@ -290,13 +313,24 @@ function buildComparisonDiff(baselineAllocations, simulatedAllocations, simDescr
     });
   });
 
-  // Calculate remaining stock across all products
+  // Calculate remaining stock across all products and compile per-product inventory telemetry
+  const productInventory = [];
   let totalRemainingStock = 0;
   for (const stockEntry of simStockMap.values()) {
     const pAllocated = simulatedAllocations
       .filter((a) => a.product_id === stockEntry.product_id)
       .reduce((sum, a) => sum + a.allocated_quantity, 0);
-    totalRemainingStock += Math.max(0, stockEntry.on_hand_quantity - pAllocated);
+    const freeStock = Math.max(0, stockEntry.on_hand_quantity - pAllocated);
+    totalRemainingStock += freeStock;
+
+    productInventory.push({
+      product_id: stockEntry.product_id,
+      sku: stockEntry.sku,
+      product_name: stockEntry.product_name,
+      simulated_on_hand: stockEntry.on_hand_quantity,
+      simulated_allocated: pAllocated,
+      simulated_free: freeStock,
+    });
   }
 
   return {
@@ -309,6 +343,7 @@ function buildComparisonDiff(baselineAllocations, simulatedAllocations, simDescr
     newly_fulfilled: newlyFulfilled,
     still_deferred: stillDeferred,
     remaining_simulated_stock: totalRemainingStock,
+    product_inventory: productInventory,
     current_allocation: baselineAllocations.map((b) => ({
       order_id: b.order_id,
       order_item_id: b.order_item_id,

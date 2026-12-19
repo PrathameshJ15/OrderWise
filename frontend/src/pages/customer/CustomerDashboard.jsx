@@ -98,7 +98,7 @@ export default function CustomerDashboard() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-card border border-no/30 bg-[#291313] text-no text-[13px] flex items-center justify-between">
+        <div className="p-4 rounded-card border border-no/30 bg-no/10 text-no text-[13px] flex items-center justify-between">
           <span>{error}</span>
           <button onClick={() => setError(null)} className="underline hover:text-t">
             Dismiss

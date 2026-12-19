@@ -85,8 +85,10 @@
   --grid-line: rgba(0, 0, 0, 0.04);
 }
 
+html,
 body {
   margin: 0;
+  overflow-x: clip;
   background-color: var(--bg);
   color: var(--t);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -94,6 +96,7 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
@@ -207,9 +210,14 @@ p {
     background-color: var(--s);
     border: 1px solid var(--bd);
     border-radius: 14px;
-    padding: 1.5rem;
+    padding: 1rem;
     box-shadow: var(--card-shadow);
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+  @media (min-width: 640px) {
+    .card-base {
+      padding: 1.5rem;
+    }
   }
   .card-base:hover {
     border-color: var(--card-hover-border);
@@ -219,9 +227,14 @@ p {
     background-color: var(--s);
     border: 1px dashed var(--bd);
     border-radius: 14px;
-    padding: 1.5rem;
+    padding: 1rem;
     box-shadow: var(--card-shadow);
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+  @media (min-width: 640px) {
+    .card-roadmap {
+      padding: 1.5rem;
+    }
   }
   .badge-ac {
     @apply inline-flex items-center font-mono text-[12px] font-medium px-3 py-1;
@@ -429,4 +442,119 @@ p {
 }
 .touch-tap:active {
   transform: scale(0.98);
+}
+
+/* Mobile touch ergonomics & safe area helpers */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+@keyframes owFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes owSheetUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes owDrawerDown {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.ow-fade-in {
+  animation: owFadeIn 150ms ease-out;
+}
+.ow-sheet-up {
+  animation: owSheetUp 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ow-drawer-down {
+  animation: owDrawerDown 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (pointer: coarse) {
+  .btn-primary,
+  .btn-secondary,
+  .btn-header {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  button,
+  a,
+  select,
+  input {
+    touch-action: manipulation;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ow-fade-in,
+  .ow-sheet-up,
+  .ow-drawer-down {
+    animation: none !important;
+  }
+}
+
+/* Transform data tables into vertical mobile cards below md (768px) */
+@media (max-width: 767px) {
+  .mobile-cards-wrap {
+    overflow-x: visible !important;
+  }
+  table.mobile-cards-table {
+    display: block;
+    width: 100%;
+  }
+  table.mobile-cards-table thead {
+    display: none;
+  }
+  table.mobile-cards-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+  table.mobile-cards-table tbody.divide-y > tr {
+    border-top-width: 1px !important;
+  }
+  table.mobile-cards-table tr {
+    display: block;
+    background-color: var(--s2);
+    border: 1px solid var(--bd);
+    border-radius: 12px;
+    padding: 0.75rem 0.875rem;
+  }
+  table.mobile-cards-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.4rem 0 !important;
+    text-align: right !important;
+    max-width: none !important;
+    white-space: normal !important;
+    border-bottom: 1px solid rgb(var(--bd-rgb) / 0.55);
+  }
+  table.mobile-cards-table td:last-child {
+    border-bottom: 0;
+    padding-top: 0.65rem !important;
+    padding-bottom: 0.1rem !important;
+    justify-content: flex-end;
+  }
+  table.mobile-cards-table td[data-label]::before {
+    content: attr(data-label);
+    font-family: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--t2);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: left;
+    flex-shrink: 0;
+  }
+  table.mobile-cards-table td[data-label=""]::before {
+    display: none;
+  }
 }

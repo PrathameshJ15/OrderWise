@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { UserPlus, Mail, User, AlertTriangle, ArrowRight, RefreshCw, KeyRound, CheckCircle2 } from 'lucide-react';
 import AnimatedRedWaves from '../components/ui/AnimatedRedWaves';
+import GoogleSignInButton from '../components/auth/GoogleSignInButton';
 
 export default function Register() {
   const [name, setName] = useState('');
@@ -72,6 +73,19 @@ export default function Register() {
             <UserPlus className="h-3.5 w-3.5" />
             <span>Customer onboarding</span>
           </div>
+          {/* Auth Mode Switcher: Sign In / Sign Up */}
+          <div className="grid grid-cols-2 gap-1 p-1 rounded-[10px] bg-s2 border border-bd mb-5">
+            <Link
+              to="/login"
+              className="text-center py-2 text-[13px] font-medium rounded-[8px] text-t2 hover:text-t transition-colors"
+            >
+              Sign In
+            </Link>
+            <span className="text-center py-2 text-[13px] font-semibold rounded-[8px] bg-s text-t border border-bd">
+              Sign Up
+            </span>
+          </div>
+
           <h1 className="font-display text-[26px] font-bold tracking-tight text-t">
             Create OrderWise Account
           </h1>
@@ -89,6 +103,23 @@ export default function Register() {
             </div>
           </div>
         )}
+
+        {/* Google OAuth 2.0 Sign Up Button */}
+        <div className="space-y-4 mb-4">
+          <GoogleSignInButton
+            text="Sign up with Google"
+            returnTo="/dashboard"
+            action="register"
+          />
+
+          <div className="relative flex items-center justify-center">
+            <div className="border-t border-bd w-full" />
+            <span className="bg-s px-3 text-[11px] font-mono text-t2 uppercase tracking-wider shrink-0">
+              Or register with email
+            </span>
+            <div className="border-t border-bd w-full" />
+          </div>
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>

@@ -4,6 +4,7 @@ const auth = require('../middleware/auth');
 const rbac = require('../middleware/rbac');
 const asyncHandler = require('../middleware/asyncHandler');
 const { successResponse, errorResponse } = require('../utils/response');
+const { isDemoFallbackEnabled } = require('../utils/demoFallback');
 const {
   fetchOrderContext,
   generatePriorityRecommendation,
@@ -52,6 +53,7 @@ router.get(
       const result = await query(sql, params);
       return successResponse(res, { recommendations: result.rows });
     } catch (_err) {
+      if (!isDemoFallbackEnabled()) throw _err;
       return successResponse(res, { recommendations: [] });
     }
   })
@@ -154,7 +156,7 @@ router.post(
 router.post(
   '/chat',
   asyncHandler(async (req, res) => {
-    const { message, history } = req.body || {};
+    const { message, history, language } = req.body || {};
     if (!message || typeof message !== 'string' || !message.trim()) {
       return errorResponse(res, 'Message text is required', 'VALIDATION_ERROR', {}, 400);
     }
@@ -163,6 +165,7 @@ router.post(
       message: message.trim(),
       history: Array.isArray(history) ? history : [],
       userRole: req.user?.role || 'admin',
+      language: typeof language === 'string' ? language : 'en',
     });
 
     return successResponse(res, chatResponse);

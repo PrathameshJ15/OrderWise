@@ -198,7 +198,7 @@ describe('Multilingual AI Chatbot for OrderWise Tests', () => {
       const mrRes = await chatWithAssistant({ message: 'कोणत्या पुरवठादारांची डिलिव्हरी उशिरा आहे?' });
       expect(mrRes.reply).toContain('GaugeMaster Instruments');
       expect(mrRes.detectedLanguage).toBe('mr');
-    });
+    }, 15000);
 
     it('answers Pending Purchase Orders in English, Hindi, and Marathi', async () => {
       // English
@@ -215,7 +215,7 @@ describe('Multilingual AI Chatbot for OrderWise Tests', () => {
       const mrRes = await chatWithAssistant({ message: 'प्रलंबित खरेदी ऑर्डर दाखवा.' });
       expect(mrRes.reply).toContain('GaugeMaster Instruments');
       expect(mrRes.detectedLanguage).toBe('mr');
-    });
+    }, 15000);
 
     it('explains Alice’s deferral with exact business logic in English, Hindi, and Marathi', async () => {
       const enRes = await chatWithAssistant({ message: 'Why was Alice’s order deferred?' });
@@ -229,7 +229,7 @@ describe('Multilingual AI Chatbot for OrderWise Tests', () => {
       const mrRes = await chatWithAssistant({ message: 'Alice ची ऑर्डर का स्थगित झाली?' });
       expect(mrRes.reply).toContain('Charlie');
       expect(mrRes.detectedLanguage).toBe('mr');
-    });
+    }, 15000);
 
     it('answers order arrival and delivery questions naturally in Hindi, Hinglish, Marathi, and Roman Marathi', async () => {
       // Devanagari Hindi
@@ -251,7 +251,7 @@ describe('Multilingual AI Chatbot for OrderWise Tests', () => {
       const romanMrRes = await chatWithAssistant({ message: 'Majhi order kadhi yeil?' });
       expect(romanMrRes.detectedLanguage).toBe('mr');
       expect(romanMrRes.reply).toMatch(/order|delivery|OrderWise/i);
-    });
+    }, 20000);
 
     it('handles language switching mid-conversation while preserving context', async () => {
       const history = [

@@ -5,6 +5,7 @@ const rateLimit = require('express-rate-limit');
 const morgan = require('morgan');
 
 const { env } = require('./config/env');
+const { AppError } = require('./utils/response');
 const requestIdMiddleware = require('./middleware/requestId');
 const notFoundHandler = require('./middleware/notFoundHandler');
 const errorHandler = require('./middleware/errorHandler');
@@ -12,6 +13,24 @@ const routes = require('./routes');
 const { authLimiter, aiLimiter } = require('./middleware/rateLimiters');
 
 const app = express();
+
+// Trust first proxy (Render, Railway, Vercel/Nginx) so rate-limiting uses real client IP
+app.set('trust proxy', 1);
+
+// Build allowed CORS origins from comma-separated CORS_ORIGIN and FRONTEND_URL
+const parseOrigins = (raw) =>
+  (raw || '')
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+const allowedOrigins = Array.from(
+  new Set([
+    ...parseOrigins(env.CORS_ORIGIN),
+    ...parseOrigins(env.FRONTEND_URL),
+    ...(env.NODE_ENV !== 'production' ? ['http://localhost:5173', 'http://127.0.0.1:5173'] : []),
+  ])
+);
 
 // OWASP Security Headers via Helmet
 app.use(
@@ -22,7 +41,7 @@ app.use(
         scriptSrc: ["'self'"],
         styleSrc: ["'self'", "'unsafe-inline'"],
         imgSrc: ["'self'", 'data:', 'https:'],
-        connectSrc: ["'self'", env.CORS_ORIGIN, 'http://localhost:5173', 'http://127.0.0.1:5173'],
+        connectSrc: ["'self'", ...allowedOrigins],
       },
     },
     crossOriginEmbedderPolicy: false,
@@ -33,16 +52,16 @@ app.use(
 );
 
 // Strict CORS configuration
-const allowedOrigins = [env.CORS_ORIGIN, 'http://localhost:5173', 'http://127.0.0.1:5173'];
 app.use(
   cors({
     origin: (origin, callback) => {
       // Allow requests with no origin (like mobile apps, curl, or server-to-server)
       if (!origin) return callback(null, true);
-      if (allowedOrigins.indexOf(origin) !== -1 || env.NODE_ENV === 'development') {
+      const normalized = origin.replace(/\/+$/, '');
+      if (allowedOrigins.includes(normalized) || env.NODE_ENV === 'development') {
         return callback(null, true);
       }
-      return callback(new Error('Blocked by strict CORS policy'));
+      return callback(new AppError('Blocked by strict CORS policy', 'CORS_FORBIDDEN', 403));
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -71,6 +90,7 @@ app.use(globalLimiter);
 app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/register', authLimiter);
 app.use('/api/ai', aiLimiter);
+app.use('/api/customer/ai', aiLimiter);
 
 // Request tracking ID
 app.use(requestIdMiddleware);

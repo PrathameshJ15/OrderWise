@@ -3,7 +3,23 @@ const { query } = require('../config/db');
 const auth = require('../middleware/auth');
 const rbac = require('../middleware/rbac');
 const asyncHandler = require('../middleware/asyncHandler');
-const { successResponse, errorResponse } = require('../utils/response');
+const { z } = require('zod');
+const { validateRequest } = require('../middleware/validate');
+const { successResponse } = require('../utils/response');
+const { isDemoFallbackEnabled } = require('../utils/demoFallback');
+
+const draftPoSchema = z.object({
+  supplier_id: z.coerce.number().int().positive('A valid supplier_id is required'),
+  items: z
+    .array(
+      z.object({
+        product_id: z.coerce.number().int().positive('A valid product_id is required'),
+        quantity: z.coerce.number().int().positive('Quantity must be a positive integer'),
+      })
+    )
+    .min(1, 'At least one purchase order item is required'),
+  notes: z.string().max(1000).optional(),
+});
 const {
   getReplenishmentRecommendations,
   createDraftPurchaseOrder,
@@ -32,6 +48,7 @@ router.get(
       const data = await getReplenishmentRecommendations(period);
       return successResponse(res, data);
     } catch (_err) {
+      if (!isDemoFallbackEnabled()) throw _err;
       const fallbackRecs = [
         {
           product_id: 3,
@@ -118,6 +135,7 @@ router.get(
 router.post(
   '/draft-po',
   rbac('admin', 'inventory_manager'),
+  validateRequest({ body: draftPoSchema }),
   asyncHandler(async (req, res) => {
     const { supplier_id, items, notes } = req.body;
 

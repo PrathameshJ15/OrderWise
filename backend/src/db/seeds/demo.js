@@ -1,9 +1,12 @@
 const bcrypt = require('bcryptjs');
 const { pool } = require('../../config/db');
 
-async function seed(client = null) {
+async function seed(client = null, options = {}) {
   const runner = client || pool;
-  console.log('[SEED] Starting idempotent database seed...');
+  const shouldReset =
+    process.env.NODE_ENV !== 'production' &&
+    (options.reset === true || process.env.DEMO_SEED_RESET === 'true' || process.env.NODE_ENV === 'test');
+  console.log(`[SEED] Starting idempotent database seed (reset=${shouldReset})...`);
 
   // 1. Seed Users
   const passwordSaltRounds = 10;
@@ -21,14 +24,23 @@ async function seed(client = null) {
 
   for (const u of usersToSeed) {
     const passwordHash = bcrypt.hashSync(u.pass, passwordSaltRounds);
-    const res = await runner.query(
-      `INSERT INTO users (name, email, password_hash, role, active)
-       VALUES ($1, $2, $3, $4, true)
-       ON CONFLICT (email) 
-       DO UPDATE SET name = EXCLUDED.name, role = EXCLUDED.role, password_hash = EXCLUDED.password_hash
-       RETURNING id, email, role;`,
-      [u.name, u.email, passwordHash, u.role]
-    );
+    const res = shouldReset
+      ? await runner.query(
+          `INSERT INTO users (name, email, password_hash, role, active)
+           VALUES ($1, $2, $3, $4, true)
+           ON CONFLICT (email)
+           DO UPDATE SET name = EXCLUDED.name, role = EXCLUDED.role, password_hash = EXCLUDED.password_hash
+           RETURNING id, email, role;`,
+          [u.name, u.email, passwordHash, u.role]
+        )
+      : await runner.query(
+          `INSERT INTO users (name, email, password_hash, role, active)
+           VALUES ($1, $2, $3, $4, true)
+           ON CONFLICT (email)
+           DO UPDATE SET name = users.name
+           RETURNING id, email, role;`,
+          [u.name, u.email, passwordHash, u.role]
+        );
     userMap[res.rows[0].email] = res.rows[0].id;
   }
   console.log(`[SEED] Seeded ${Object.keys(userMap).length} users.`);
@@ -87,18 +99,27 @@ async function seed(client = null) {
     const pId = pRes.rows[0].id;
     productMap[p.sku] = pId;
 
-    // Seed inventory row
-    await runner.query(
-      `INSERT INTO inventory (product_id, on_hand_quantity, reserved_quantity, safety_stock, reorder_point, version, updated_by)
-       VALUES ($1, $2, 0, $3, $4, 1, $5)
-       ON CONFLICT (product_id)
-       DO UPDATE SET 
-         on_hand_quantity = EXCLUDED.on_hand_quantity,
-         reserved_quantity = 0,
-         safety_stock = EXCLUDED.safety_stock,
-         reorder_point = EXCLUDED.reorder_point;`,
-      [pId, p.stock, p.safety, p.reorder, userMap['manager@orderwise.com']]
-    );
+    // Seed inventory row (only reset stock/reserved quantities in explicit reset mode)
+    if (shouldReset) {
+      await runner.query(
+        `INSERT INTO inventory (product_id, on_hand_quantity, reserved_quantity, safety_stock, reorder_point, version, updated_by)
+         VALUES ($1, $2, 0, $3, $4, 1, $5)
+         ON CONFLICT (product_id)
+         DO UPDATE SET
+           on_hand_quantity = EXCLUDED.on_hand_quantity,
+           reserved_quantity = 0,
+           safety_stock = EXCLUDED.safety_stock,
+           reorder_point = EXCLUDED.reorder_point;`,
+        [pId, p.stock, p.safety, p.reorder, userMap['manager@orderwise.com']]
+      );
+    } else {
+      await runner.query(
+        `INSERT INTO inventory (product_id, on_hand_quantity, reserved_quantity, safety_stock, reorder_point, version, updated_by)
+         VALUES ($1, $2, 0, $3, $4, 1, $5)
+         ON CONFLICT (product_id) DO NOTHING;`,
+        [pId, p.stock, p.safety, p.reorder, userMap['manager@orderwise.com']]
+      );
+    }
   }
   console.log(`[SEED] Seeded ${Object.keys(productMap).length} products with inventory.`);
 
@@ -195,11 +216,13 @@ async function seed(client = null) {
   ];
 
   const seedNotes = ordersToSeed.map((o) => o.notes);
-  await runner.query('DELETE FROM orders WHERE NOT (business_notes = ANY($1::text[]))', [seedNotes]);
+  if (shouldReset) {
+    await runner.query('DELETE FROM orders WHERE NOT (business_notes = ANY($1::text[]))', [seedNotes]);
+  }
 
   for (const o of ordersToSeed) {
     const customerId = userMap[o.customerEmail];
-    
+
     // Check if order already exists with identical business notes for this customer
     const existingOrder = await runner.query(
       `SELECT id FROM orders WHERE customer_id = $1 AND business_notes = $2 LIMIT 1;`,
@@ -209,11 +232,12 @@ async function seed(client = null) {
     let orderId;
     if (existingOrder.rowCount > 0) {
       orderId = existingOrder.rows[0].id;
-      // Update promised delivery date
-      await runner.query(
-        `UPDATE orders SET promised_delivery_date = $1, status = 'pending' WHERE id = $2;`,
-        [o.promisedDate, orderId]
-      );
+      if (shouldReset) {
+        await runner.query(
+          `UPDATE orders SET promised_delivery_date = $1, status = 'pending' WHERE id = $2;`,
+          [o.promisedDate, orderId]
+        );
+      }
     } else {
       const orderInsert = await runner.query(
         `INSERT INTO orders (customer_id, status, promised_delivery_date, business_notes)
@@ -227,29 +251,47 @@ async function seed(client = null) {
     // Seed Order Items
     for (const item of o.items) {
       const productId = productMap[item.sku];
-      await runner.query(
-        `INSERT INTO order_items (order_id, product_id, requested_quantity, minimum_acceptable_quantity, partial_delivery_allowed)
-         VALUES ($1, $2, $3, $4, $5)
-         ON CONFLICT (order_id, product_id)
-         DO UPDATE SET 
-           requested_quantity = EXCLUDED.requested_quantity,
-           minimum_acceptable_quantity = EXCLUDED.minimum_acceptable_quantity,
-           partial_delivery_allowed = EXCLUDED.partial_delivery_allowed;`,
-        [orderId, productId, item.qty, item.min, item.partial]
-      );
+      if (shouldReset) {
+        await runner.query(
+          `INSERT INTO order_items (order_id, product_id, requested_quantity, minimum_acceptable_quantity, partial_delivery_allowed)
+           VALUES ($1, $2, $3, $4, $5)
+           ON CONFLICT (order_id, product_id)
+           DO UPDATE SET
+             requested_quantity = EXCLUDED.requested_quantity,
+             minimum_acceptable_quantity = EXCLUDED.minimum_acceptable_quantity,
+             partial_delivery_allowed = EXCLUDED.partial_delivery_allowed;`,
+          [orderId, productId, item.qty, item.min, item.partial]
+        );
+      } else {
+        await runner.query(
+          `INSERT INTO order_items (order_id, product_id, requested_quantity, minimum_acceptable_quantity, partial_delivery_allowed)
+           VALUES ($1, $2, $3, $4, $5)
+           ON CONFLICT (order_id, product_id) DO NOTHING;`,
+          [orderId, productId, item.qty, item.min, item.partial]
+        );
+      }
     }
 
     // Seed Approved Priority
-    await runner.query(
-      `INSERT INTO order_priorities (order_id, approved_priority, priority_rank, notes, approved_by)
-       VALUES ($1, $2, $3, $4, $5)
-       ON CONFLICT (order_id)
-       DO UPDATE SET 
-         approved_priority = EXCLUDED.approved_priority,
-         priority_rank = EXCLUDED.priority_rank,
-         notes = EXCLUDED.notes;`,
-      [orderId, o.priority.label, o.priority.rank, o.priority.notes, userMap['admin@orderwise.com']]
-    );
+    if (shouldReset) {
+      await runner.query(
+        `INSERT INTO order_priorities (order_id, approved_priority, priority_rank, notes, approved_by)
+         VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT (order_id)
+         DO UPDATE SET
+           approved_priority = EXCLUDED.approved_priority,
+           priority_rank = EXCLUDED.priority_rank,
+           notes = EXCLUDED.notes;`,
+        [orderId, o.priority.label, o.priority.rank, o.priority.notes, userMap['admin@orderwise.com']]
+      );
+    } else {
+      await runner.query(
+        `INSERT INTO order_priorities (order_id, approved_priority, priority_rank, notes, approved_by)
+         VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT (order_id) DO NOTHING;`,
+        [orderId, o.priority.label, o.priority.rank, o.priority.notes, userMap['admin@orderwise.com']]
+      );
+    }
   }
 
   console.log(`[SEED] Seeded ${ordersToSeed.length} competing orders with priorities.`);

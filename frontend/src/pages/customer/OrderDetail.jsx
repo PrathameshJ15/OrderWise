@@ -33,6 +33,15 @@ export default function OrderDetail() {
     try {
       const res = await apiClient.get(`/orders/${id}`);
       setOrder(res.data);
+      // Fetch optional allocation insights without failing order details view
+      apiClient
+        .get(`/customer/ai/orders/${id}/insights`)
+        .then((insightRes) => {
+          setAiInsights(insightRes?.data?.insights || null);
+        })
+        .catch(() => {
+          setAiInsights(null);
+        });
     } catch (err) {
       setError(err?.error?.message || err?.message || 'Failed to retrieve order details.');
     } finally {
@@ -169,7 +178,7 @@ export default function OrderDetail() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-card border border-no/30 bg-[#291313] text-no text-[13px] flex items-center justify-between">
+        <div className="p-4 rounded-card border border-no/30 bg-no/10 text-no text-[13px] flex items-center justify-between">
           <span>{error}</span>
           <button onClick={() => setError(null)} className="underline hover:text-t">
             Dismiss
@@ -185,7 +194,7 @@ export default function OrderDetail() {
         </h2>
 
         {isCancelled ? (
-          <div className="p-4 rounded-card border border-no/30 bg-[#291313] text-no text-[13px] flex items-center space-x-3">
+          <div className="p-4 rounded-card border border-no/30 bg-no/10 text-no text-[13px] flex items-center space-x-3">
             <XCircle className="h-5 w-5 shrink-0" />
             <div>
               <span className="font-semibold block">Order cancelled</span>
@@ -429,7 +438,7 @@ export default function OrderDetail() {
                       : isPartial
                       ? 'border-wa/30 bg-wa/5 text-t'
                       : isDeferred
-                      ? 'border-no/30 bg-[#291313] text-t'
+                      ? 'border-no/30 bg-no/10 text-t'
                       : 'border-bd bg-s text-t2'
                   }`}
                 >

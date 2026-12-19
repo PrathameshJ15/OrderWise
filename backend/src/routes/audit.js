@@ -5,6 +5,7 @@ const asyncHandler = require('../middleware/asyncHandler');
 const { successResponse } = require('../utils/response');
 const { query } = require('../config/db');
 const demoStore = require('../services/demoStore');
+const { isDemoFallbackEnabled } = require('../utils/demoFallback');
 
 const router = express.Router();
 
@@ -78,7 +79,8 @@ router.get(
         logs,
         pagination: { page: Number(page), limit: Number(limit), total: logs.length },
       });
-    } catch {
+    } catch (err) {
+      if (!isDemoFallbackEnabled()) throw err;
       // Offline DB fallback using demoStore
       const logs = demoStore.getAuditLogs({ action, user, actor_id });
       return successResponse(res, {

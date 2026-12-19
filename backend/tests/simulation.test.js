@@ -1,6 +1,7 @@
 const request = require('supertest');
 const app = require('../src/app');
 const { query } = require('../src/config/db');
+const { seed } = require('../src/db/seeds/demo');
 
 describe('Phase 10 What-If Simulation Tests — Zero-Side-Effect Guarantee', () => {
   let adminToken;
@@ -36,6 +37,8 @@ describe('Phase 10 What-If Simulation Tests — Zero-Side-Effect Guarantee', () 
   }
 
   beforeAll(async () => {
+    await seed();
+
     // 1. Authenticate admin
     const adminRes = await request(app).post('/api/auth/login').send({
       email: 'admin@orderwise.com',

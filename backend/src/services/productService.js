@@ -38,8 +38,8 @@ async function listProducts({ page = 1, limit = 20, search = '', active = undefi
       p.sku,
       p.name,
       p.description,
-      COALESCE(p.category, 'Industrial Automation') as category,
-      COALESCE(p.price, 0) as price,
+      'Industrial Automation' as category,
+      0 as price,
       p.unit,
       p.active,
       p.created_at,
@@ -59,8 +59,20 @@ async function listProducts({ page = 1, limit = 20, search = '', active = undefi
 
   const rowsRes = await query(dataSql, params);
 
+  const rowsWithAlias = rowsRes.rows.map((r) => ({
+    ...r,
+    id: Number(r.id),
+    on_hand_quantity: Number(r.on_hand_quantity),
+    reserved_quantity: Number(r.reserved_quantity),
+    available_quantity: Number(r.available_quantity),
+    available_stock: Number(r.available_quantity),
+    safety_stock: Number(r.safety_stock),
+    reorder_point: Number(r.reorder_point),
+    inventory_version: Number(r.inventory_version),
+  }));
+
   return {
-    products: rowsRes.rows,
+    products: rowsWithAlias,
     meta: {
       total,
       page: Number(page),
@@ -77,8 +89,8 @@ async function getProductById(id) {
       p.sku,
       p.name,
       p.description,
-      COALESCE(p.category, 'Industrial Automation') as category,
-      COALESCE(p.price, 0) as price,
+      'Industrial Automation' as category,
+      0 as price,
       p.unit,
       p.active,
       p.created_at,

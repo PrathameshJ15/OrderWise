@@ -89,10 +89,10 @@ export default function AllocationDistributionVisual({
 
   if (!results || results.length === 0) {
     return (
-      <div className="p-8 text-center text-[#A8A8A8] bg-[#161616] rounded-[14px] border border-[#2A2A2A]">
-        <Box className="h-8 w-8 text-[#A8A8A8]/40 mx-auto mb-2" />
-        <p className="font-mono text-[13px]">No allocation decisions to visualize for this run.</p>
-        <p className="text-[12px] text-[#A8A8A8]/70 mt-1">Execute an allocation run to inspect 3D distribution geometry.</p>
+      <div className="p-8 text-center text-t2 bg-s rounded-[14px] border border-bd">
+        <Box className="h-8 w-8 text-muted mx-auto mb-2" />
+        <p className="font-mono text-[13px] text-t">No allocation decisions to visualize for this run.</p>
+        <p className="text-[12px] text-t2 mt-1">Execute an allocation run to inspect 3D distribution geometry.</p>
       </div>
     );
   }
@@ -108,14 +108,14 @@ export default function AllocationDistributionVisual({
   return (
     <div className="space-y-4">
       {/* Top Controls Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-[#161616] rounded-[14px] border border-[#2A2A2A]">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-s rounded-[14px] border border-bd">
         <div className="flex items-center space-x-2">
-          <Layers className="h-4 w-4 text-[#E50914]" />
-          <span className="text-[13px] font-mono text-white font-medium">
+          <Layers className="h-4 w-4 text-ac" />
+          <span className="text-[13px] font-mono text-t font-medium">
             3D Allocation Distribution &bull; Real-time Decisions
           </span>
           {selectedRun?.id && (
-            <span className="text-[11px] font-mono text-[#A8A8A8] bg-[#232323] px-2 py-0.5 rounded-full border border-[#2A2A2A]">
+            <span className="text-[11px] font-mono text-t2 bg-s2 px-2 py-0.5 rounded-full border border-bd">
               Run #{selectedRun.id}
             </span>
           )}
@@ -124,14 +124,14 @@ export default function AllocationDistributionVisual({
         {/* Target SKU Selector */}
         {availableProducts.length > 1 && (
           <div className="flex items-center space-x-2">
-            <label htmlFor="refSkuSelect" className="text-[12px] font-mono text-[#A8A8A8]">
+            <label htmlFor="refSkuSelect" className="text-[12px] font-mono text-t2">
               Target SKU:
             </label>
             <select
               id="refSkuSelect"
               value={activeProductId}
               onChange={(e) => setSelectedProductId(e.target.value)}
-              className="bg-[#232323] border border-[#2A2A2A] rounded-full px-3 py-1 text-[12px] font-mono text-white focus:outline-none focus:border-[#E50914]"
+              className="bg-s2 border border-bd rounded-full px-3 py-1 text-[12px] font-mono text-t focus:outline-none focus:border-ac"
             >
               {availableProducts.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -145,25 +145,25 @@ export default function AllocationDistributionVisual({
 
       {/* Real Allocation Metrics Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center font-mono">
-        <div className="p-3 bg-[#161616] rounded-[10px] border border-[#2A2A2A]">
-          <span className="text-[11px] text-[#A8A8A8] block">Initial Stock</span>
-          <span className="text-[20px] font-bold text-white">{metrics.initialStock}</span>
-          <span className="text-[10px] text-[#A8A8A8] block">units available</span>
+        <div className="p-3 bg-s rounded-[10px] border border-bd">
+          <span className="text-[11px] text-t2 block">Initial Stock</span>
+          <span className="text-[20px] font-bold text-t">{metrics.initialStock}</span>
+          <span className="text-[10px] text-t2 block">units available</span>
         </div>
-        <div className="p-3 bg-[#161616] rounded-[10px] border border-[#2A2A2A]">
-          <span className="text-[11px] text-[#E50914] block">Allocated Stock</span>
-          <span className="text-[20px] font-bold text-[#E50914]">{metrics.totalAllocated}</span>
-          <span className="text-[10px] text-[#A8A8A8] block">units committed</span>
+        <div className="p-3 bg-s rounded-[10px] border border-bd">
+          <span className="text-[11px] text-ac block">Allocated Stock</span>
+          <span className="text-[20px] font-bold text-ac">{metrics.totalAllocated}</span>
+          <span className="text-[10px] text-t2 block">units committed</span>
         </div>
-        <div className="p-3 bg-[#161616] rounded-[10px] border border-[#2A2A2A]">
-          <span className="text-[11px] text-[#4ADE80] block">Remaining Stock</span>
-          <span className="text-[20px] font-bold text-[#4ADE80]">{metrics.remainingStock}</span>
-          <span className="text-[10px] text-[#A8A8A8] block">units left</span>
+        <div className="p-3 bg-s rounded-[10px] border border-bd">
+          <span className="text-[11px] text-ok block">Remaining Stock</span>
+          <span className="text-[20px] font-bold text-ok">{metrics.remainingStock}</span>
+          <span className="text-[10px] text-t2 block">units left</span>
         </div>
-        <div className="p-3 bg-[#161616] rounded-[10px] border border-[#2A2A2A]">
-          <span className="text-[11px] text-[#FF7A7A] block">Deferred Demand</span>
-          <span className="text-[20px] font-bold text-[#FF7A7A]">{metrics.deferredCount}</span>
-          <span className="text-[10px] text-[#A8A8A8] block">unmet orders</span>
+        <div className="p-3 bg-s rounded-[10px] border border-bd">
+          <span className="text-[11px] text-no block">Deferred Demand</span>
+          <span className="text-[20px] font-bold text-no">{metrics.deferredCount}</span>
+          <span className="text-[10px] text-t2 block">unmet orders</span>
         </div>
       </div>
 

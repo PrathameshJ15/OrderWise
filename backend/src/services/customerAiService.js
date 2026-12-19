@@ -1,6 +1,7 @@
 const { query } = require('../config/db');
 const { env } = require('../config/env');
 const demoStore = require('./demoStore');
+const { isDemoFallbackEnabled } = require('../utils/demoFallback');
 const { detectLanguage } = require('./multilingualChatService');
 
 /**
@@ -40,7 +41,6 @@ async function getCustomerOrders(userId) {
            p.sku,
            p.name as product_name,
            p.unit,
-           p.category,
            oi.requested_quantity,
            oi.minimum_acceptable_quantity,
            oi.partial_delivery_allowed,
@@ -59,10 +59,14 @@ async function getCustomerOrders(userId) {
          WHERE oi.order_id = $1;`,
         [ord.id]
       );
-      ord.items = itemsRes.rows;
+      ord.items = itemsRes.rows.map((it) => ({
+        ...it,
+        category: 'Industrial Automation',
+      }));
     }
     return orders;
   } catch (_err) {
+    if (!isDemoFallbackEnabled()) throw _err;
     // Demo store fallback
     const all = demoStore.orders.filter((o) => String(o.customer_id) === String(userId));
     return all.map((o) => ({
@@ -116,6 +120,8 @@ ${ordersContext.length > 0 ? ordersContext.join('\n') : 'No active orders on rec
         { role: 'user', content: message },
       ];
 
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
       const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
         headers: {
@@ -128,7 +134,9 @@ ${ordersContext.length > 0 ? ordersContext.join('\n') : 'No active orders on rec
           temperature: 0.3,
           max_tokens: 450,
         }),
+        signal: controller.signal,
       });
+      clearTimeout(timeoutId);
 
       if (res.ok) {
         const data = await res.json();
@@ -271,15 +279,20 @@ async function getCustomerRecommendations(userId) {
   try {
     customerOrders = await getCustomerOrders(userId);
     const prodRes = await query(
-      `SELECT p.id, p.sku, p.name, p.category, p.unit, p.price,
+      `SELECT p.id, p.sku, p.name, p.unit,
               COALESCE(i.on_hand_quantity - i.reserved_quantity, 0) as available_stock
        FROM products p
        LEFT JOIN inventory i ON i.product_id = p.id
        WHERE p.active = true
        ORDER BY p.id ASC;`
     );
-    catalog = prodRes.rows;
+    catalog = prodRes.rows.map((p) => ({
+      ...p,
+      category: 'Industrial Automation',
+      price: null,
+    }));
   } catch (_err) {
+    if (!isDemoFallbackEnabled()) throw _err;
     catalog = demoStore.products.map((p) => {
       const inv = demoStore.inventory.find((i) => i.product_id === p.id);
       return {
@@ -362,7 +375,7 @@ async function getCustomerOrderInsights(orderId, userId) {
     order = res.rows[0];
 
     const itemsRes = await query(
-      `SELECT oi.id, oi.product_id, p.sku, p.name as product_name, p.unit, p.price,
+      `SELECT oi.id, oi.product_id, p.sku, p.name as product_name, p.unit,
               oi.requested_quantity, oi.minimum_acceptable_quantity, oi.partial_delivery_allowed,
               ar.allocated_quantity, ar.status as allocation_status, ar.explanation as allocation_explanation
        FROM order_items oi
@@ -379,6 +392,7 @@ async function getCustomerOrderInsights(orderId, userId) {
     );
     order.items = itemsRes.rows;
   } catch (err) {
+    if (!isDemoFallbackEnabled()) throw err;
     const found = demoStore.orders.find((o) => String(o.id) === String(orderId) && String(o.customer_id) === String(userId));
     if (!found) throw new Error('Order not found or unauthorized');
     order = found;
@@ -439,9 +453,10 @@ async function getCustomerOrderInsights(orderId, userId) {
 async function parseOrderPrompt(prompt) {
   let products = [];
   try {
-    const res = await query('SELECT id, sku, name, unit, category, price FROM products WHERE active = true;');
+    const res = await query('SELECT id, sku, name, unit FROM products WHERE active = true;');
     products = res.rows;
   } catch (_err) {
+    if (!isDemoFallbackEnabled()) throw _err;
     products = demoStore.products;
   }
 
@@ -487,9 +502,16 @@ async function parseOrderPrompt(prompt) {
     }
   });
 
-  // If no items matched by exact phrase, match keywords
+  // If no items matched by exact phrase, match keywords (supports both seeded DB and demoStore SKUs)
   if (draftItems.length === 0) {
     const keywords = [
+      { kw: 'gauge', sku: 'GAUGE-P300' },
+      { kw: 'pressure', sku: 'GAUGE-P300' },
+      { kw: 'pump', sku: 'PUMP-X100' },
+      { kw: 'valve', sku: 'VALVE-B200' },
+      { kw: 'control', sku: 'CTRL-U400' },
+      { kw: 'panel', sku: 'CTRL-U400' },
+      { kw: 'plc', sku: 'CTRL-U400' },
       { kw: 'plc', sku: 'PLC-001' },
       { kw: 'pressure', sku: 'IPS-002' },
       { kw: 'sensor', sku: 'PRS-005' },

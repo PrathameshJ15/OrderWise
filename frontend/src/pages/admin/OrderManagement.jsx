@@ -155,7 +155,7 @@ export default function OrderManagement() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-card border border-no/40 bg-[#291313] text-no text-[13px] flex items-center justify-between">
+        <div className="p-4 rounded-card border border-no/40 bg-no/10 text-no text-[13px] flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -167,24 +167,23 @@ export default function OrderManagement() {
       )}
 
       {/* Filter Tabs */}
-      <div role="tablist" className="card-base p-3 flex items-center space-x-2 overflow-x-auto">
-        <Filter className="h-4 w-4 text-t2 shrink-0 mr-2 ml-1" />
+      <div role="tablist" className="card-base p-2.5 sm:p-3 flex items-center space-x-2 overflow-x-auto touch-scroll">
+        <Filter className="h-4 w-4 text-t2 shrink-0 mr-1 ml-1" />
         {['all', 'pending', 'confirmed', 'allocated', 'partially_allocated', 'cancelled'].map((st) => (
-          <div
+          <button
             key={st}
+            type="button"
             role="tab"
-            tabIndex={0}
             aria-selected={statusFilter === st}
             onClick={() => setStatusFilter(st)}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setStatusFilter(st); }}
-            className={`cursor-pointer px-4 py-1.5 rounded-pill text-[12px] font-mono uppercase tracking-wider whitespace-nowrap transition-colors ${
+            className={`cursor-pointer px-4 py-2 min-h-[40px] rounded-pill text-[12px] font-mono uppercase tracking-wider whitespace-nowrap transition-colors touch-tap ${
               statusFilter === st
                 ? 'bg-ac text-white font-bold'
                 : 'bg-s2 text-t2 hover:text-t border border-bd'
             }`}
           >
             {st.replace(/_/g, ' ')}
-          </div>
+          </button>
         ))}
       </div>
 
@@ -204,8 +203,8 @@ export default function OrderManagement() {
         </div>
       ) : (
         <div className="card-base p-0 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-[14px] border-collapse">
+          <div className="overflow-x-auto mobile-cards-wrap">
+            <table className="w-full text-left text-[14px] border-collapse mobile-cards-table">
               <thead>
                 <tr className="border-b border-bd bg-s2/60 text-t2 text-[12px] font-sans font-medium uppercase tracking-wider">
                   <th className="py-3.5 px-4">Order ID</th>
@@ -221,30 +220,30 @@ export default function OrderManagement() {
               <tbody className="divide-y divide-bd/50">
                 {filteredOrders.map((ord) => (
                   <tr key={ord.id} className="hover:bg-s2/40 transition-colors">
-                    <td className="py-3.5 px-4 font-mono font-bold text-t">{`#${ord.id}`}</td>
-                    <td className="py-3.5 px-3">
+                    <td data-label="Order ID" className="py-3.5 px-4 font-mono font-bold text-t">{`#${ord.id}`}</td>
+                    <td data-label="Customer" className="py-3.5 px-3">
                       <div className="font-semibold text-t">{ord.customer_name}</div>
                       <div className="text-[12px] font-mono text-t2">{ord.customer_email}</div>
                     </td>
-                    <td className="py-3.5 px-3 text-t2 text-[13px]">
+                    <td data-label="Promised Date" className="py-3.5 px-3 text-t2 text-[13px]">
                       {ord.promised_delivery_date || 'Standard'}
                     </td>
-                    <td className="py-3.5 px-3 text-center">
+                    <td data-label="Priority" className="py-3.5 px-3 text-center">
                       <Badge priority={ord.approved_priority || ord.priority_level || ord.priority || 'MEDIUM'} />
                     </td>
-                    <td className="py-3.5 px-3 text-right font-mono font-semibold text-t">
+                    <td data-label="Items" className="py-3.5 px-3 text-right font-mono font-semibold text-t">
                       {ord.item_count || 1}
                     </td>
-                    <td className="py-3.5 px-3 text-right font-mono font-semibold text-t">
+                    <td data-label="Requested Qty" className="py-3.5 px-3 text-right font-mono font-semibold text-t">
                       {ord.total_requested_quantity || '—'}
                     </td>
-                    <td className="py-3.5 px-3 text-center">
+                    <td data-label="Status" className="py-3.5 px-3 text-center">
                       <StatusPill status={ord.status} />
                     </td>
-                    <td className="py-3.5 px-4 text-right space-x-2">
+                    <td data-label="" className="py-3.5 px-4 text-right space-x-2">
                       <button
                         onClick={() => viewOrderDetails(ord.id)}
-                        className="p-2 rounded-full border border-bd text-t2 hover:text-t hover:border-neutral-600 transition-colors"
+                        className="p-2 min-h-[40px] min-w-[40px] md:min-h-0 md:min-w-0 inline-flex items-center justify-center rounded-full border border-bd text-t2 hover:text-t hover:border-neutral-600 transition-colors touch-tap"
                         title="View Details"
                       >
                         <Eye className="h-3.5 w-3.5" />
@@ -252,7 +251,7 @@ export default function OrderManagement() {
                       {ord.status === 'pending' && (
                         <button
                           onClick={() => handleConfirmOrder(ord.id)}
-                          className="btn-header inline-flex items-center px-3 py-1.5 text-[12px] font-bold text-ok border-ok/40 hover:bg-ok/10"
+                          className="btn-header inline-flex items-center px-3 py-1.5 min-h-[40px] md:min-h-0 text-[12px] font-bold text-ok border-ok/40 hover:bg-ok/10 touch-tap"
                           title="Confirm Order"
                         >
                           Confirm
@@ -261,7 +260,7 @@ export default function OrderManagement() {
                       {ord.status !== 'cancelled' && ord.status !== 'completed' && (
                         <button
                           onClick={() => openCancelModal(ord.id)}
-                          className="p-2 rounded-full border border-bd text-no/70 hover:text-no hover:border-no transition-colors"
+                          className="p-2 min-h-[40px] min-w-[40px] md:min-h-0 md:min-w-0 inline-flex items-center justify-center rounded-full border border-bd text-no/70 hover:text-no hover:border-no transition-colors touch-tap"
                           title="Cancel Order"
                         >
                           <XCircle className="h-3.5 w-3.5" />

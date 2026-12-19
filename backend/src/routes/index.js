@@ -62,4 +62,8 @@ router.use('/customer/ai', customerAiRoutes);
 const intelligenceRoutes = require('./intelligence');
 router.use('/intelligence', intelligenceRoutes);
 
+// Admin-only Metrics Snapshot
+const metricsRoutes = require('./metrics');
+router.use('/metrics', metricsRoutes);
+
 module.exports = router;

@@ -84,7 +84,7 @@ export default function LanguageSwitcher({ variant = 'pill', className = '', onL
           role="menu"
           data-testid="language-dropdown-menu"
           aria-orientation="vertical"
-          className="absolute right-0 mt-2 w-44 rounded-card bg-s border border-bd shadow-lg py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100"
+          className="absolute right-0 mt-2 w-44 rounded-card bg-s border border-bd shadow-lg py-1.5 z-50 ow-fade-in"
         >
           <div className="px-3 py-1 text-[11px] font-mono text-t2 border-b border-bd uppercase tracking-wider mb-1">
             Language / भाषा

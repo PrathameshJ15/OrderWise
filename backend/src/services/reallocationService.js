@@ -13,8 +13,9 @@
 const { query, getClient } = require('../config/db');
 const { runAllocationEngine, getAllocationRunById } = require('./allocationEngine');
 const { logAuditEvent } = require('../utils/audit');
-const { emitEvent } = require('./eventHub');
+const eventHub = require('./eventHub');
 const demoStore = require('./demoStore');
+const { isDemoFallbackEnabled } = require('../utils/demoFallback');
 
 /**
  * Checks for products where waiting deferred/pending orders can now be satisfied by available stock.
@@ -47,6 +48,7 @@ async function checkReallocationOpportunities({ productId = null } = {}) {
     const res = await query(sql, params);
     products = res.rows;
   } catch (_err) {
+    if (!isDemoFallbackEnabled()) throw _err;
     // In-memory demo fallback
     products = [
       {
@@ -101,6 +103,7 @@ async function generateReallocationPreview({ productIds = 'all' } = {}) {
       notes: 'Controlled Reallocation Simulation Preview',
     });
   } catch (_err) {
+    if (_err?.statusCode || !isDemoFallbackEnabled()) throw _err;
     preview = demoStore.runAllocation({
       product_ids: productIds,
       dry_run: true,
@@ -165,6 +168,7 @@ async function applyControlledReallocation({ productIds = 'all', reason, proposa
       initiatedBy: userId,
     });
   } catch (_err) {
+    if (_err?.statusCode || !isDemoFallbackEnabled()) throw _err;
     runResult = demoStore.runAllocation({
       product_ids: productIds,
       dry_run: false,
@@ -190,12 +194,18 @@ async function applyControlledReallocation({ productIds = 'all', reason, proposa
 
   // Notify real-time SSE stream
   try {
-    emitEvent('REALLOCATION_APPLIED', {
-      runId: runResult.run?.id,
-      summary: runResult.summary,
-      appliedBy: userId,
-      timestamp: new Date().toISOString(),
-    });
+    eventHub.broadcastEvent({
+      type: 'allocation_completed',
+      title: `Controlled Reallocation #${runResult.run?.id || ''} Applied`,
+      message: `Controlled reallocation approved and committed (${runResult.summary?.fulfilled || 0} fulfilled, ${runResult.summary?.deferred || 0} deferred).`,
+      data: {
+        runId: runResult.run?.id,
+        summary: runResult.summary,
+        appliedBy: userId,
+        timestamp: new Date().toISOString(),
+      },
+      targetRoles: ['admin', 'inventory_manager'],
+    }).catch(() => {});
   } catch (_sseErr) {
     // Non-fatal
   }

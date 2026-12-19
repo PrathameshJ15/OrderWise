@@ -5,6 +5,7 @@ const { authenticate } = require('../middleware/auth');
 const { authorize } = require('../middleware/rbac');
 const asyncHandler = require('../middleware/asyncHandler');
 const { successResponse } = require('../utils/response');
+const { isDemoFallbackEnabled } = require('../utils/demoFallback');
 const simulationService = require('../services/simulationService');
 
 const router = express.Router();
@@ -22,7 +23,22 @@ const scenarioTypeEnum = z.enum([
   'chained',
 ]);
 
-const singleStepSchema = z.object({
+const scenarioInputProperties = z.object({
+  product_id: z.coerce.number().int().positive('Product ID must be a positive integer').optional(),
+  productId: z.coerce.number().int().positive('Product ID must be a positive integer').optional(),
+  quantity: z.coerce.number().int().positive('Quantity must be a positive integer').optional(),
+  surge_percent: z.coerce.number().min(-99, 'Surge percent cannot be less than -99%').max(10000, 'Surge percent exceeds maximum limit').optional(),
+  surgePercent: z.coerce.number().min(-99, 'Surge percent cannot be less than -99%').max(10000, 'Surge percent exceeds maximum limit').optional(),
+  delay_days: z.coerce.number().int().positive('Delay days must be a positive integer').optional(),
+  delayDays: z.coerce.number().int().positive('Delay days must be a positive integer').optional(),
+  order_id: z.coerce.number().int().positive('Order ID must be a positive integer').optional(),
+  orderId: z.coerce.number().int().positive('Order ID must be a positive integer').optional(),
+  hypothetical_priority: z.enum(['critical', 'high', 'medium', 'low', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW']).optional(),
+  hypotheticalPriority: z.enum(['critical', 'high', 'medium', 'low', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW']).optional(),
+  new_priority: z.enum(['critical', 'high', 'medium', 'low', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW']).optional(),
+}).passthrough();
+
+const singleStepSchema = scenarioInputProperties.extend({
   type: z.enum([
     'inventory_increase',
     'inventory_decrease',
@@ -30,26 +46,15 @@ const singleStepSchema = z.object({
     'supplier_delay',
     'priority_change',
   ]),
-  product_id: z.coerce.number().int().positive().optional(),
-  productId: z.coerce.number().int().positive().optional(),
-  quantity: z.coerce.number().int().positive().optional(),
-  surge_percent: z.coerce.number().positive().optional(),
-  surgePercent: z.coerce.number().positive().optional(),
-  delay_days: z.coerce.number().int().positive().optional(),
-  delayDays: z.coerce.number().int().positive().optional(),
-  order_id: z.coerce.number().int().positive().optional(),
-  orderId: z.coerce.number().int().positive().optional(),
-  hypothetical_priority: z.enum(['critical', 'high', 'medium', 'low', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW']).optional(),
-  hypotheticalPriority: z.enum(['critical', 'high', 'medium', 'low', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW']).optional(),
 });
 
 const runSimulationSchema = z.object({
   scenario_type: scenarioTypeEnum.optional(),
   scenarioType: scenarioTypeEnum.optional(),
-  scenario_inputs: z.record(z.any()).optional(),
-  scenarioInputs: z.record(z.any()).optional(),
-  name: z.string().optional(),
-  description: z.string().optional(),
+  scenario_inputs: scenarioInputProperties.optional(),
+  scenarioInputs: scenarioInputProperties.optional(),
+  name: z.string().max(120).optional(),
+  description: z.string().max(500).optional(),
   save_record: z.boolean().default(true).optional(),
   saveRecord: z.boolean().default(true).optional(),
   // For chaining:
@@ -57,7 +62,7 @@ const runSimulationSchema = z.object({
 });
 
 const compareSimulationsSchema = z.object({
-  simulation_ids: z.array(z.coerce.number().int().positive()).min(2, 'At least 2 simulation IDs are required'),
+  simulation_ids: z.array(z.coerce.number().int().positive()).min(2, 'At least 2 simulation IDs are required').max(20, 'Maximum 20 simulation IDs can be compared at once'),
 });
 
 // POST /api/simulations (Run simulation)
@@ -102,6 +107,7 @@ router.get(
       const data = await simulationService.getSimulations({ page, limit });
       return successResponse(res, data.simulations, { pagination: data.pagination });
     } catch (_err) {
+      if (!isDemoFallbackEnabled()) throw _err;
       return successResponse(res, [], { pagination: { page: 1, limit: 20, total: 0 } });
     }
   })

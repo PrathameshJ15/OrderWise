@@ -5,7 +5,7 @@ services:
     plan: free
     rootDir: backend
     buildCommand: npm ci
-    startCommand: npm run migrate up && npm run seed && node src/index.js
+    startCommand: npm run migrate && node src/index.js
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
@@ -20,10 +20,22 @@ services:
         fromDatabase:
           name: orderwise-db
           property: connectionString
+      - key: CORS_ORIGIN
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: DEMO_OFFLINE_FALLBACK
+        value: "false"
       - key: GROQ_API_KEY
         sync: false
       - key: GROQ_MODEL
         value: llama3-70b-8192
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_CALLBACK_URL
+        sync: false
 
 databases:
   - name: orderwise-db

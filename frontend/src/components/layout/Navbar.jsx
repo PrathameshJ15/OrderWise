@@ -19,10 +19,10 @@ export default function Navbar({ onOpenMobile = () => {} }) {
         <button
           type="button"
           onClick={onOpenMobile}
-          className="lg:hidden p-2 rounded-full border border-bd text-t2 hover:text-t hover:border-t transition-colors cursor-pointer shrink-0"
+          className="lg:hidden w-11 h-11 flex items-center justify-center rounded-full border border-bd text-t2 hover:text-t hover:border-t transition-colors cursor-pointer shrink-0 touch-tap"
           aria-label="Open navigation menu"
         >
-          <Menu className="h-4 w-4" />
+          <Menu className="h-5 w-5" />
         </button>
 
         {/* Mobile/Tablet Brand Logo when Sidebar is collapsed */}
@@ -52,9 +52,9 @@ export default function Navbar({ onOpenMobile = () => {} }) {
 
       {/* Right Controls: Guaranteed zero overlap and responsive scaling */}
       <div className="flex items-center space-x-1.5 sm:space-x-2.5 shrink-0">
-        <LanguageSwitcher variant="compact" />
+        <LanguageSwitcher variant="compact" className="hidden sm:inline-block" />
         <ThemeToggle variant="segmented" className="hidden xl:inline-flex shrink-0" />
-        <ThemeToggle variant="button" className="xl:hidden shrink-0" />
+        <ThemeToggle variant="button" className="hidden sm:inline-flex xl:hidden shrink-0" />
         <NotificationBell />
         <UserProfileMenu />
       </div>

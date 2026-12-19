@@ -255,7 +255,7 @@ async function createAllocationChangeAlert({ orderId, orderItemId, productId, pr
 /**
  * Get alerts with filtering and pagination
  */
-async function getAlerts({ status, severity, alert_type, product_id, page = 1, limit = 50 }, client = null) {
+async function getAlerts({ status, resolved = null, severity, alert_type, product_id, page = 1, limit = 50 }, client = null) {
   const db = client || { query };
   const offset = (Math.max(1, parseInt(page, 10)) - 1) * parseInt(limit, 10);
 
@@ -265,6 +265,10 @@ async function getAlerts({ status, severity, alert_type, product_id, page = 1, l
   if (status && status !== 'ALL') {
     params.push(status);
     conditions.push(`a.status = $${params.length}`);
+  } else if (resolved === false) {
+    conditions.push(`a.status != 'resolved'`);
+  } else if (resolved === true) {
+    conditions.push(`a.status = 'resolved'`);
   }
 
   if (severity && severity !== 'ALL') {

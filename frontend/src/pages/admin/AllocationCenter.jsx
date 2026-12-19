@@ -249,7 +249,7 @@ export default function AllocationCenter() {
       </div>
 
       {reallocationSuccessMsg && (
-        <div className="p-4 rounded-card border border-ok/40 bg-[#102416] text-ok text-[13px] flex items-center justify-between">
+        <div className="p-4 rounded-card border border-ok/40 bg-ok/10 text-ok text-[13px] flex items-center justify-between">
           <span>{reallocationSuccessMsg}</span>
           <button onClick={() => setReallocationSuccessMsg(null)} className="underline hover:text-t text-[12px]">
             Dismiss
@@ -291,7 +291,7 @@ export default function AllocationCenter() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-card border border-no/30 bg-[#291313] text-no text-[13px] flex items-center justify-between">
+        <div className="p-4 rounded-card border border-no/30 bg-no/10 text-no text-[13px] flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -318,7 +318,7 @@ export default function AllocationCenter() {
                   {new Date(selectedRun.created_at).toLocaleString()}
                 </span>
                 {selectedRun.input_hash && (
-                  <span className="text-[12px] font-mono px-2.5 py-0.5 rounded-pill border border-ac/30 text-white bg-ac/10 flex items-center space-x-1">
+                  <span className="text-[12px] font-mono px-2.5 py-0.5 rounded-pill border border-ac/30 text-t bg-ac/10 flex items-center space-x-1">
                     <Hash className="h-3 w-3 text-ac" />
                     <span>{selectedRun.input_hash.slice(0, 10)}...</span>
                   </span>
@@ -391,15 +391,15 @@ export default function AllocationCenter() {
             </h2>
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto touch-scroll pb-1 w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
             {/* View Mode Switcher: 3D View vs Table View */}
-            <div className="flex items-center space-x-1 border border-bd rounded-pill bg-s2 p-1 text-xs" role="tablist" aria-label="Allocation visualization mode">
+            <div className="flex items-center space-x-1 border border-bd rounded-pill bg-s2 p-1 text-xs self-start sm:self-auto" role="tablist" aria-label="Allocation visualization mode">
               <button
                 type="button"
                 role="tab"
                 aria-selected={viewMode === '3d'}
                 onClick={() => setViewMode('3d')}
-                className={`px-3.5 py-1 rounded-pill font-sans text-[12px] font-medium transition-colors ${
+                className={`px-3.5 py-1.5 min-h-[36px] rounded-pill font-sans text-[12px] font-medium transition-colors whitespace-nowrap touch-tap ${
                   viewMode === '3d'
                     ? 'bg-ac text-white shadow-sm'
                     : 'text-t2 hover:text-t'
@@ -412,7 +412,7 @@ export default function AllocationCenter() {
                 role="tab"
                 aria-selected={viewMode === 'table'}
                 onClick={() => setViewMode('table')}
-                className={`px-3.5 py-1 rounded-pill font-sans text-[12px] font-medium transition-colors ${
+                className={`px-3.5 py-1.5 min-h-[36px] rounded-pill font-sans text-[12px] font-medium transition-colors whitespace-nowrap touch-tap ${
                   viewMode === 'table'
                     ? 'bg-ac text-white shadow-sm'
                     : 'text-t2 hover:text-t'
@@ -423,13 +423,13 @@ export default function AllocationCenter() {
             </div>
 
             {/* Status Filter */}
-            <div className="flex items-center space-x-1 border border-bd rounded-pill bg-s2 p-1 text-xs">
-              <Filter className="h-3.5 w-3.5 text-t2 ml-2" />
+            <div className="flex items-center space-x-1 border border-bd rounded-pill bg-s2 p-1 text-xs overflow-x-auto touch-scroll max-w-full">
+              <Filter className="h-3.5 w-3.5 text-t2 ml-2 shrink-0" />
               {['all', 'fulfilled', 'partially_fulfilled', 'deferred'].map((st) => (
                 <button
                   key={st}
                   onClick={() => setStatusFilter(st)}
-                  className={`px-3 py-1 rounded-pill font-sans text-[12px] font-medium transition-colors ${
+                  className={`px-3 py-1.5 min-h-[36px] rounded-pill font-sans text-[12px] font-medium transition-colors whitespace-nowrap touch-tap ${
                     statusFilter === st
                       ? 'bg-ac text-white'
                       : 'text-t2 hover:text-t'
@@ -458,8 +458,8 @@ export default function AllocationCenter() {
             No allocation decisions match the current filter.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm border-collapse">
+          <div className="overflow-x-auto mobile-cards-wrap">
+            <table className="w-full text-left text-sm border-collapse mobile-cards-table">
               <thead>
                 <tr className="border-b border-bd bg-s2/60 text-t2 font-sans font-medium text-[12px] uppercase tracking-wider">
                   <th className="py-3 px-3">Order #</th>
@@ -477,40 +477,40 @@ export default function AllocationCenter() {
               <tbody className="divide-y divide-bd/60">
                 {filteredResults.map((res) => (
                   <tr key={res.id || `${res.order_id}-${res.product_id}`} className="hover:bg-s2/50 transition-colors">
-                    <td className="py-3.5 px-3 font-bold text-t font-mono text-[13px]">
+                    <td data-label="Order" className="py-3.5 px-3 font-bold text-t font-mono text-[13px]">
                       #{res.order_id}
                     </td>
-                    <td className="py-3.5 px-3 text-t">
+                    <td data-label="Customer" className="py-3.5 px-3 text-t">
                       {res.customer_name || 'Customer'}
                     </td>
-                    <td className="py-3.5 px-3">
+                    <td data-label="Product" className="py-3.5 px-3">
                       <span className="font-semibold text-t">{res.product_name}</span>
                     </td>
-                    <td className="py-3.5 px-3 text-center">
+                    <td data-label="Priority" className="py-3.5 px-3 text-center">
                       <Badge priority={res.approved_priority || 'MEDIUM'} />
                     </td>
-                    <td className="py-3.5 px-3 text-right font-mono text-t">
+                    <td data-label="Requested" className="py-3.5 px-3 text-right font-mono text-t">
                       {res.requested_quantity}
                     </td>
-                    <td className="py-3.5 px-3 text-right font-mono font-bold text-ac">
+                    <td data-label="Allocated" className="py-3.5 px-3 text-right font-mono font-bold text-ac">
                       {res.allocated_quantity}
                     </td>
-                    <td className="py-3.5 px-3 text-right font-mono text-t2">
+                    <td data-label="Stock" className="py-3.5 px-3 text-right font-mono text-t2">
                       {res.explanation?.stock_at_allocation ?? res.available_quantity ?? '—'}
                     </td>
-                    <td className="py-3.5 px-3 text-center">
+                    <td data-label="Status" className="py-3.5 px-3 text-center">
                       <StatusPill status={res.status} />
                     </td>
-                    <td className="py-3.5 px-4 text-t2 text-[13px] max-w-sm truncate leading-relaxed">
+                    <td data-label="Reason" className="py-3.5 px-4 text-t2 text-[13px] max-w-sm truncate leading-relaxed">
                       {typeof res.explanation === 'object' && res.explanation !== null
                         ? res.explanation.reason || JSON.stringify(res.explanation)
                         : (res.explanation || '—')}
                     </td>
-                    <td className="py-3.5 px-3 text-right">
+                    <td data-label="" className="py-3.5 px-3 text-right">
                       <button
                         type="button"
                         onClick={() => setSelectedDecision(res)}
-                        className="btn-header px-2.5 py-1 text-[12px] font-sans hover:text-ac inline-flex items-center space-x-1"
+                        className="btn-header px-3 py-1.5 min-h-[40px] md:min-h-0 text-[12px] font-sans hover:text-ac inline-flex items-center space-x-1 touch-tap"
                       >
                         <span>Review</span>
                       </button>
@@ -539,8 +539,8 @@ export default function AllocationCenter() {
             No allocation runs recorded yet. Click &ldquo;Run Engine&rdquo; to execute the first run.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm border-collapse">
+          <div className="overflow-x-auto mobile-cards-wrap">
+            <table className="w-full text-left text-sm border-collapse mobile-cards-table">
               <thead>
                 <tr className="border-b border-bd bg-s2/60 text-t2 font-sans font-medium text-[12px] uppercase tracking-wider">
                   <th className="py-2.5 px-3">Run ID</th>
@@ -560,24 +560,24 @@ export default function AllocationCenter() {
                       selectedRun?.id === r.id ? 'bg-s2' : ''
                     }`}
                   >
-                    <td className="py-3.5 px-3 font-mono font-bold text-t">
+                    <td data-label="Run" className="py-3.5 px-3 font-mono font-bold text-t">
                       #{r.id}
                     </td>
-                    <td className="py-3.5 px-3 text-t2 font-mono text-[12px]">
+                    <td data-label="Executed" className="py-3.5 px-3 text-t2 font-mono text-[12px]">
                       {new Date(r.created_at).toLocaleString()}
                     </td>
-                    <td className="py-3.5 px-3 text-t">
+                    <td data-label="By" className="py-3.5 px-3 text-t">
                       {r.initiated_by_name || 'Administrator'}
                     </td>
-                    <td className="py-3.5 px-3 text-t2 font-mono text-[12px]">
+                    <td data-label="Hash" className="py-3.5 px-3 text-t2 font-mono text-[12px]">
                       {r.input_hash ? r.input_hash.slice(0, 16) : '—'}
                     </td>
-                    <td className="py-3.5 px-3 text-center">
+                    <td data-label="Status" className="py-3.5 px-3 text-center">
                       <span className="text-[12px] font-mono font-medium px-2.5 py-0.5 rounded-pill border border-ok/30 text-ok bg-ok/10">
                         {r.status || 'completed'}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-right">
+                    <td data-label="" className="py-3.5 px-4 text-right">
                       <span className="text-t hover:text-ac text-[12px] font-mono font-medium transition-colors">
                         View &rarr;
                       </span>
@@ -678,7 +678,7 @@ export default function AllocationCenter() {
         title="Controlled Reallocation Simulation Preview"
       >
         <div className="space-y-4">
-          <div className="p-3.5 rounded-card bg-[#2B2010] border border-[#5A4210] text-wa text-[13px] space-y-1">
+          <div className="p-3.5 rounded-card bg-wa/10 border border-wa/40 text-wa text-[13px] space-y-1">
             <div className="font-semibold flex items-center space-x-1.5">
               <AlertTriangle className="w-4 h-4 text-wa shrink-0" />
               <span>AWAITING AUTHORIZED HUMAN APPROVAL</span>

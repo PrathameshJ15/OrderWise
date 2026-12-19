@@ -5,11 +5,13 @@ const asyncHandler = require('../middleware/asyncHandler');
 const { successResponse } = require('../utils/response');
 const { query } = require('../config/db');
 const demoStore = require('../services/demoStore');
+const { isDemoFallbackEnabled } = require('../utils/demoFallback');
 
 const router = express.Router();
 
 /**
  * Helper to convert array of objects into CSV format.
+ * Neutralizes spreadsheet formula injection (CWE-1236) by prefixing leading =, +, -, @, \t, \r.
  */
 function convertToCSV(data, fields) {
   if (!data || data.length === 0) {
@@ -20,6 +22,9 @@ function convertToCSV(data, fields) {
     return fields
       .map((f) => {
         let val = item[f] !== undefined && item[f] !== null ? String(item[f]) : '';
+        if (/^[=+\-@\t\r]/.test(val)) {
+          val = `'${val}`;
+        }
         // Escape quotes and commas
         val = val.replace(/"/g, '""');
         return `"${val}"`;
@@ -51,13 +56,23 @@ router.get(
         WHERE status = 'completed';
       `);
 
-      // 2. Orders stats
+      // 2. Orders stats (aligned with ORDER_STATUS state machine values)
       const ordersRes = await query(`
         SELECT COUNT(*) as total_orders,
-               COUNT(*) FILTER (WHERE status IN ('allocated', 'completed', 'delivered')) as fulfilled_orders,
-               COUNT(*) FILTER (WHERE status = 'deferred') as deferred_orders,
-               COUNT(*) FILTER (WHERE status = 'pending') as pending_orders
+               COUNT(*) FILTER (WHERE status IN ('allocated', 'completed', 'shipped')) as fulfilled_orders,
+               COUNT(*) FILTER (WHERE status = 'partially_allocated') as partially_allocated_orders,
+               COUNT(*) FILTER (WHERE status = 'pending') as pending_orders,
+               COUNT(*) FILTER (WHERE status = 'cancelled') as cancelled_orders
         FROM orders;
+      `);
+
+      // Deferred count comes from the latest completed allocation run (orders stay 'pending' when deferred)
+      const deferredRes = await query(`
+        SELECT COALESCE(total_items_deferred, 0) as deferred_items
+        FROM allocation_runs
+        WHERE status = 'completed'
+        ORDER BY id DESC
+        LIMIT 1;
       `);
 
       // 3. AI stats
@@ -69,7 +84,7 @@ router.get(
         FROM priority_approvals;
       `);
 
-      // 4. Inventory Valuation
+      // 4. Inventory Valuation (estimated at $150/unit flat baseline since products table has no unit_price column)
       const invRes = await query(`
         SELECT p.id, p.sku, p.name as product_name, i.on_hand_quantity,
                (i.on_hand_quantity * 150) as total_value
@@ -80,28 +95,35 @@ router.get(
       const totalOrders = Number(ordersRes.rows[0]?.total_orders || 0);
       const fulfilledOrders = Number(ordersRes.rows[0]?.fulfilled_orders || 0);
       const fillRate = totalOrders > 0 ? Math.round((fulfilledOrders / totalOrders) * 100) : 0;
+      const totalAiDecisions = Number(aiRes.rows[0]?.total_recommendations || 0);
+      const approvedAiDecisions = Number(aiRes.rows[0]?.approved || 0);
+      const aiApprovalRate = totalAiDecisions > 0 ? Math.round((approvedAiDecisions / totalAiDecisions) * 100) : 0;
 
       return successResponse(res, {
         kpis: {
           total_runs: Number(runsRes.rows[0]?.total_runs || 0),
           total_orders: totalOrders,
           fulfilled_orders: fulfilledOrders,
-          deferred_orders: Number(ordersRes.rows[0]?.deferred_orders || 0),
+          partially_allocated_orders: Number(ordersRes.rows[0]?.partially_allocated_orders || 0),
+          deferred_orders: Number(deferredRes.rows[0]?.deferred_items || 0),
           pending_orders: Number(ordersRes.rows[0]?.pending_orders || 0),
+          cancelled_orders: Number(ordersRes.rows[0]?.cancelled_orders || 0),
           fill_rate_percent: fillRate,
           inventory_valuation_usd: invRes.rows.reduce((sum, r) => sum + Number(r.total_value || 0), 0),
-          ai_recommendations_count: Number(aiRes.rows[0]?.total_recommendations || 0),
-          ai_approval_rate_percent: 85,
+          inventory_valuation_is_estimate: true,
+          ai_recommendations_count: totalAiDecisions,
+          ai_approval_rate_percent: aiApprovalRate,
         },
         inventory_valuation_by_product: invRes.rows,
         ai_governance: {
-          total_recommendations: Number(aiRes.rows[0]?.total_recommendations || 0),
-          approved: Number(aiRes.rows[0]?.approved || 0),
+          total_recommendations: totalAiDecisions,
+          approved: approvedAiDecisions,
           overridden: Number(aiRes.rows[0]?.overridden || 0),
           rejected: Number(aiRes.rows[0]?.rejected || 0),
         },
       });
-    } catch {
+    } catch (err) {
+      if (!isDemoFallbackEnabled()) throw err;
       return successResponse(res, demoStore.getReportsSummary());
     }
   })
@@ -134,7 +156,8 @@ router.get(
         `;
         const r = await query(sql, queryParams);
         orders = r.rows;
-      } catch {
+      } catch (err) {
+        if (!isDemoFallbackEnabled()) throw err;
         orders = demoStore.getOrders(isCustomer ? req.user.userId : null);
       }
 
@@ -171,12 +194,13 @@ router.get(
       let runs = [];
       try {
         const r = await query(
-          `SELECT id, status, is_dry_run, total_items_considered, total_items_fulfilled,
+          `SELECT id, status, (run_type = 'simulation') AS is_dry_run, total_items_considered, total_items_fulfilled,
                   total_items_partially_fulfilled, total_items_deferred, duration_ms, input_hash, created_at
            FROM allocation_runs ORDER BY created_at DESC;`
         );
         runs = r.rows;
-      } catch {
+      } catch (err) {
+        if (!isDemoFallbackEnabled()) throw err;
         runs = demoStore.getRuns();
       }
 
@@ -220,14 +244,16 @@ router.get(
       try {
         const r = await query(
           `SELECT im.id, im.product_id, p.sku, p.name as product_name,
-                  im.delta, im.resulting_on_hand, im.reason, u.name as actor_name, im.created_at
+                  im.quantity AS delta, im.new_on_hand AS resulting_on_hand,
+                  im.movement_type AS reason, u.name as actor_name, im.created_at
            FROM inventory_movements im
            JOIN products p ON p.id = im.product_id
            LEFT JOIN users u ON u.id = im.created_by
            ORDER BY im.created_at DESC;`
         );
         movements = r.rows;
-      } catch {
+      } catch (err) {
+        if (!isDemoFallbackEnabled()) throw err;
         movements = demoStore.movements;
       }
 

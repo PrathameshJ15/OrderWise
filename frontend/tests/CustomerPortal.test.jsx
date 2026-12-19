@@ -162,8 +162,8 @@ describe('Frontend Phase 6: Customer Portal UI Tests', () => {
     });
 
     // Inputs: requested qty, minimum acceptable qty
-    const reqQtyInput = screen.getByLabelText(/Requested Quantity/i);
-    const minQtyInput = screen.getByLabelText(/Min Acceptable/i);
+    const reqQtyInput = screen.getByRole('spinbutton', { name: /Requested Quantity/i });
+    const minQtyInput = screen.getByRole('spinbutton', { name: /Min Acceptable/i });
 
     // Set invalid minimum > requested
     fireEvent.change(reqQtyInput, { target: { value: '10' } });
@@ -230,8 +230,8 @@ describe('Frontend Phase 6: Customer Portal UI Tests', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('#301')).toBeInTheDocument();
-      expect(screen.getByText(/fulfilled/i)).toBeInTheDocument();
+      expect(screen.getAllByText('#301').length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/fulfilled/i).length).toBeGreaterThan(0);
     });
   });
 

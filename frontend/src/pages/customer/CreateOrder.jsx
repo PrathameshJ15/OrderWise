@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import {
   Plus,
+  Minus,
   Sparkles,
   Trash2,
   Calendar,
@@ -273,7 +274,7 @@ export default function CreateOrder() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-card border border-no/30 bg-[#291313] text-no text-[13px] flex items-center justify-between">
+        <div className="p-4 rounded-card border border-no/30 bg-no/10 text-no text-[13px] flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -379,60 +380,125 @@ export default function CreateOrder() {
                       <select
                         value={item.productId}
                         onChange={(e) => handleItemChange(idx, 'productId', e.target.value)}
-                        className="w-full bg-s border border-bd rounded-pill px-4 py-2.5 text-[14px] text-t focus:border-ac focus:outline-none font-sans"
+                        className="w-full bg-s border border-bd rounded-pill px-4 py-2.5 min-h-[44px] text-[14px] text-t focus:border-ac focus:outline-none font-sans"
                       >
-                        {products.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.name} ({p.sku})
-                          </option>
-                        ))}
+                        {products.map((p) => {
+                          const avail = p.available_quantity ?? p.on_hand_quantity ?? p.stock;
+                          return (
+                            <option key={p.id} value={p.id}>
+                              {p.name} ({p.sku}){avail !== undefined ? ` — ${avail} avail` : ''}
+                            </option>
+                          );
+                        })}
                       </select>
                     </div>
 
-                    {/* Requested Quantity */}
+                    {/* Requested Quantity with Mobile Touch Steppers */}
                     <div>
                       <label htmlFor={`req-qty-${idx}`} className="block text-[13px] font-sans font-medium text-t2 mb-1.5">
                         Requested Quantity
                       </label>
-                      <input
-                        id={`req-qty-${idx}`}
-                        type="number"
-                        min="1"
-                        value={item.requestedQuantity}
-                        onChange={(e) => handleItemChange(idx, 'requestedQuantity', e.target.value)}
-                        className="w-full bg-s border border-bd rounded-pill px-4 py-2.5 text-[14px] text-t focus:border-ac focus:outline-none font-mono"
-                      />
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleItemChange(
+                              idx,
+                              'requestedQuantity',
+                              Math.max(1, Number(item.requestedQuantity || 1) - 1)
+                            )
+                          }
+                          aria-label="Decrease line item amount"
+                          className="w-11 h-11 shrink-0 rounded-full border border-bd bg-s text-t2 hover:text-t hover:border-ac flex items-center justify-center touch-tap sm:hidden"
+                        >
+                          <Minus className="h-4 w-4" />
+                        </button>
+                        <input
+                          id={`req-qty-${idx}`}
+                          type="number"
+                          min="1"
+                          value={item.requestedQuantity}
+                          onChange={(e) => handleItemChange(idx, 'requestedQuantity', e.target.value)}
+                          className="w-full bg-s border border-bd rounded-pill px-4 py-2.5 min-h-[44px] text-[14px] text-t focus:border-ac focus:outline-none font-mono text-center sm:text-left"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleItemChange(
+                              idx,
+                              'requestedQuantity',
+                              Number(item.requestedQuantity || 0) + 1
+                            )
+                          }
+                          aria-label="Increase line item amount"
+                          className="w-11 h-11 shrink-0 rounded-full border border-bd bg-s text-t2 hover:text-t hover:border-ac flex items-center justify-center touch-tap sm:hidden"
+                        >
+                          <Plus className="h-4 w-4" />
+                        </button>
+                      </div>
                     </div>
 
-                    {/* Minimum Acceptable Quantity */}
+                    {/* Minimum Acceptable Quantity with Mobile Touch Steppers */}
                     <div>
                       <label htmlFor={`min-qty-${idx}`} className="block text-[13px] font-sans font-medium text-t2 mb-1.5">
                         Min Acceptable Quantity
                       </label>
-                      <input
-                        id={`min-qty-${idx}`}
-                        type="number"
-                        min="1"
-                        disabled={!item.partialDeliveryAllowed}
-                        value={item.minimumAcceptableQuantity}
-                        onChange={(e) =>
-                          handleItemChange(idx, 'minimumAcceptableQuantity', e.target.value)
-                        }
-                        className="w-full bg-s border border-bd rounded-pill px-4 py-2.5 text-[14px] text-t focus:border-ac focus:outline-none font-mono disabled:opacity-40"
-                      />
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={!item.partialDeliveryAllowed}
+                          onClick={() =>
+                            handleItemChange(
+                              idx,
+                              'minimumAcceptableQuantity',
+                              Math.max(1, Number(item.minimumAcceptableQuantity || 1) - 1)
+                            )
+                          }
+                          aria-label="Decrease minimum threshold"
+                          className="w-11 h-11 shrink-0 rounded-full border border-bd bg-s text-t2 hover:text-t hover:border-ac flex items-center justify-center disabled:opacity-40 touch-tap sm:hidden"
+                        >
+                          <Minus className="h-4 w-4" />
+                        </button>
+                        <input
+                          id={`min-qty-${idx}`}
+                          type="number"
+                          min="1"
+                          disabled={!item.partialDeliveryAllowed}
+                          value={item.minimumAcceptableQuantity}
+                          onChange={(e) =>
+                            handleItemChange(idx, 'minimumAcceptableQuantity', e.target.value)
+                          }
+                          className="w-full bg-s border border-bd rounded-pill px-4 py-2.5 min-h-[44px] text-[14px] text-t focus:border-ac focus:outline-none font-mono disabled:opacity-40 text-center sm:text-left"
+                        />
+                        <button
+                          type="button"
+                          disabled={!item.partialDeliveryAllowed}
+                          onClick={() =>
+                            handleItemChange(
+                              idx,
+                              'minimumAcceptableQuantity',
+                              Number(item.minimumAcceptableQuantity || 0) + 1
+                            )
+                          }
+                          aria-label="Increase minimum threshold"
+                          className="w-11 h-11 shrink-0 rounded-full border border-bd bg-s text-t2 hover:text-t hover:border-ac flex items-center justify-center disabled:opacity-40 touch-tap sm:hidden"
+                        >
+                          <Plus className="h-4 w-4" />
+                        </button>
+                      </div>
                     </div>
                   </div>
 
                   {/* Partial Delivery Toggle & Delete */}
-                  <div className="flex items-center space-x-3 pt-2 md:pt-0">
-                    <label className="flex items-center space-x-2 text-xs cursor-pointer select-none">
+                  <div className="flex items-center justify-between md:justify-start space-x-3 pt-2 md:pt-0 border-t border-bd/40 md:border-t-0">
+                    <label className="flex items-center space-x-2.5 text-xs cursor-pointer select-none min-h-[44px] px-1">
                       <input
                         type="checkbox"
                         checked={item.partialDeliveryAllowed}
                         onChange={(e) =>
                           handleItemChange(idx, 'partialDeliveryAllowed', e.target.checked)
                         }
-                        className="accent-ac h-4 w-4 rounded cursor-pointer"
+                        className="accent-ac h-5 w-5 rounded cursor-pointer"
                       />
                       <span className="text-[13px] font-sans font-medium text-t2">Partial OK</span>
                     </label>
@@ -442,7 +508,8 @@ export default function CreateOrder() {
                         type="button"
                         onClick={() => handleRemoveItem(idx)}
                         title="Remove Line"
-                        className="p-1.5 rounded-full text-t2 hover:text-no hover:bg-s transition-colors"
+                        aria-label="Remove item line"
+                        className="w-11 h-11 flex items-center justify-center rounded-full text-t2 hover:text-no hover:bg-s transition-colors touch-tap"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>

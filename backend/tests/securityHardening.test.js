@@ -16,6 +16,9 @@ describe('Phase 14: Security Hardening & OWASP Compliance Tests', () => {
   beforeAll(async () => {
     const { query } = require('../src/config/db');
     await query(`
+      DELETE FROM allocation_results WHERE order_item_id IN (SELECT id FROM order_items WHERE product_id IN (SELECT id FROM products WHERE sku = 'TEST-SKU-99'));
+      DELETE FROM order_items WHERE product_id IN (SELECT id FROM products WHERE sku = 'TEST-SKU-99');
+      DELETE FROM inventory_movements WHERE product_id IN (SELECT id FROM products WHERE sku = 'TEST-SKU-99');
       DELETE FROM inventory WHERE product_id IN (SELECT id FROM products WHERE sku = 'TEST-SKU-99');
       DELETE FROM products WHERE sku = 'TEST-SKU-99';
     `);
@@ -103,7 +106,7 @@ describe('Phase 14: Security Hardening & OWASP Compliance Tests', () => {
         name: 'Inventory Stock Adjustment (Manager / Admin)',
         method: 'put',
         path: '/api/inventory/3',
-        body: { quantity: 45, reason: 'Security adjustment audit test', expectedVersion: 1 },
+        body: { quantity: 45, reason: 'Security adjustment audit test' },
         expected: { guest: 401, customer: 403, inventory_manager: 200, admin: 200 },
       },
       {
@@ -131,15 +134,15 @@ describe('Phase 14: Security Hardening & OWASP Compliance Tests', () => {
         name: 'Allocation Engine Execution (Admin only)',
         method: 'post',
         path: '/api/allocation/run',
-        body: { productIds: [3], dryRun: true },
+        body: { productIds: [3], dryRun: false },
         expected: { guest: 401, customer: 403, inventory_manager: 403, admin: 200 },
       },
       {
-        name: 'Allocation Runs History (Admin only)',
+        name: 'Allocation Runs History (Manager / Admin)',
         method: 'get',
         path: '/api/allocation/runs',
         body: null,
-        expected: { guest: 401, customer: 403, inventory_manager: 403, admin: 200 },
+        expected: { guest: 401, customer: 403, inventory_manager: 200, admin: 200 },
       },
       {
         name: 'AI Priority Recommendations List (Admin only)',

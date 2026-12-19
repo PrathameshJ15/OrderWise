@@ -156,7 +156,7 @@ export default function InventoryManagement() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-card border border-no/40 bg-[#291313] text-no text-[13px] flex items-center justify-between">
+        <div className="p-4 rounded-card border border-no/40 bg-no/10 text-no text-[13px] flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -183,8 +183,8 @@ export default function InventoryManagement() {
         </div>
       ) : (
         <div className="card-base p-0 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-[14px] border-collapse">
+          <div className="overflow-x-auto mobile-cards-wrap">
+            <table className="w-full text-left text-[14px] border-collapse mobile-cards-table">
               <thead>
                 <tr className="border-b border-bd bg-s2/60 text-t2 text-[12px] font-sans font-medium uppercase tracking-wider">
                   <th className="py-3.5 px-4">Product / SKU</th>
@@ -209,22 +209,22 @@ export default function InventoryManagement() {
                       key={item.product_id}
                       className="hover:bg-s2/40 transition-colors"
                     >
-                      <td className="py-3.5 px-4">
+                      <td data-label="Product" className="py-3.5 px-4">
                         <div className="font-bold text-t">{item.product_name}</div>
                         <div className="text-[12px] font-mono text-t2 mt-0.5">
                           {item.sku}
                         </div>
                       </td>
 
-                      <td className="py-3.5 px-3 text-right font-mono font-bold text-t">
+                      <td data-label="On Hand" className="py-3.5 px-3 text-right font-mono font-bold text-t">
                         {item.on_hand_quantity}
                       </td>
 
-                      <td className="py-3.5 px-3 text-right font-mono text-series">
+                      <td data-label="Reserved" className="py-3.5 px-3 text-right font-mono text-series">
                         {item.reserved_quantity}
                       </td>
 
-                      <td className="py-3.5 px-3 text-right font-mono font-bold">
+                      <td data-label="Available" className="py-3.5 px-3 text-right font-mono font-bold">
                         <span
                           className={
                             available <= 0
@@ -238,21 +238,21 @@ export default function InventoryManagement() {
                         </span>
                       </td>
 
-                      <td className="py-3.5 px-3 text-right font-mono text-t2">
+                      <td data-label="Safety" className="py-3.5 px-3 text-right font-mono text-t2">
                         {item.safety_stock}
                       </td>
 
-                      <td className="py-3.5 px-3 text-right font-mono text-t2">
+                      <td data-label="Reorder" className="py-3.5 px-3 text-right font-mono text-t2">
                         {item.reorder_point}
                       </td>
 
-                      <td className="py-3.5 px-3 text-center">
+                      <td data-label="Version" className="py-3.5 px-3 text-center">
                         <span className="text-[11px] font-mono px-2 py-0.5 rounded-pill bg-s2 border border-bd text-t2">
                           v{item.version}
                         </span>
                       </td>
 
-                      <td className="py-3.5 px-3 text-center">
+                      <td data-label="Status" className="py-3.5 px-3 text-center">
                         {available <= 0 ? (
                           <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-pill text-[11px] font-mono font-semibold border border-no/40 text-no bg-no/10">
                             <AlertOctagon className="h-3 w-3" />
@@ -275,18 +275,18 @@ export default function InventoryManagement() {
                         )}
                       </td>
 
-                      <td className="py-3.5 px-4 text-right space-x-2">
+                      <td data-label="" className="py-3.5 px-4 text-right space-x-2">
                         <button
                           onClick={() => openAdjustModal(item)}
                           aria-label="Adjust Stock"
-                          className="btn-header inline-flex items-center space-x-1.5 px-3 py-1.5 text-[12px]"
+                          className="btn-header inline-flex items-center space-x-1.5 px-3 py-1.5 min-h-[40px] md:min-h-0 text-[12px] touch-tap"
                         >
                           <Sliders className="h-3.5 w-3.5" />
                           <span>Adjust Stock</span>
                         </button>
                         <button
                           onClick={() => openLedgerModal(item)}
-                          className="p-2 rounded-full border border-bd text-t2 hover:text-t hover:border-neutral-600 transition-colors"
+                          className="p-2 min-h-[40px] min-w-[40px] md:min-h-0 md:min-w-0 inline-flex items-center justify-center rounded-full border border-bd text-t2 hover:text-t hover:border-neutral-600 transition-colors touch-tap"
                           title="View Movement Ledger"
                         >
                           <History className="h-3.5 w-3.5" />

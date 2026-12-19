@@ -82,4 +82,56 @@ describe('Frontend Authentication UI & Flow Tests', () => {
       expect(screen.getByText(/Passwords do not match/i)).toBeInTheDocument();
     });
   });
+
+  describe('Google OAuth 2.0 Integration Tests', () => {
+    it('renders "Continue with Google" button and email divider on Login page', () => {
+      render(
+        <AuthProvider>
+          <MemoryRouter>
+            <Login />
+          </MemoryRouter>
+        </AuthProvider>
+      );
+
+      expect(screen.getByRole('button', { name: /Continue with Google/i })).toBeInTheDocument();
+      expect(screen.getByText(/Or continue with email/i)).toBeInTheDocument();
+    });
+
+    it('renders "Sign up with Google" button and email divider on Register page', () => {
+      render(
+        <AuthProvider>
+          <MemoryRouter>
+            <Register />
+          </MemoryRouter>
+        </AuthProvider>
+      );
+
+      expect(screen.getByRole('button', { name: /Sign up with Google/i })).toBeInTheDocument();
+      expect(screen.getByText(/Or register with email/i)).toBeInTheDocument();
+    });
+
+    it('displays user-friendly error message when oauth_cancelled query is present', () => {
+      render(
+        <AuthProvider>
+          <MemoryRouter initialEntries={['/login?error=oauth_cancelled']}>
+            <Login />
+          </MemoryRouter>
+        </AuthProvider>
+      );
+
+      expect(screen.getByText(/Google sign-in was cancelled/i)).toBeInTheDocument();
+    });
+
+    it('displays configuration guidance when google_oauth_not_configured query is present', () => {
+      render(
+        <AuthProvider>
+          <MemoryRouter initialEntries={['/login?error=google_oauth_not_configured']}>
+            <Login />
+          </MemoryRouter>
+        </AuthProvider>
+      );
+
+      expect(screen.getByText(/Google OAuth is not configured on this server/i)).toBeInTheDocument();
+    });
+  });
 });

@@ -55,7 +55,7 @@ export default function UserProfileMenu() {
         <button
           type="button"
           onClick={() => setOpen(!open)}
-          className="flex items-center space-x-2 rounded-pill border border-bd hover:border-t bg-s px-2.5 py-1.5 transition-colors text-left cursor-pointer shrink-0 whitespace-nowrap min-h-[36px]"
+          className="flex items-center space-x-2 rounded-pill border border-bd hover:border-t bg-s px-2.5 py-1.5 transition-colors text-left cursor-pointer shrink-0 whitespace-nowrap min-h-[44px] sm:min-h-[36px] touch-tap"
           aria-expanded={open}
           aria-haspopup="true"
         >

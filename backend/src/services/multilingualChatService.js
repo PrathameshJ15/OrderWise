@@ -55,7 +55,7 @@ function detectLanguage(text = '', preferredLanguage = 'en') {
 
     // Tokenize Devanagari words strictly by whitespace and punctuation
     const devanagariTokens = cleanText
-      .split(/[\s,।?.!;:()\[\]{}"'\-_/]+/)
+      .split(/[\s,।?.!;:()[\]{}"'_\-/]+/)
       .map((t) => t.trim())
       .filter(Boolean);
 

@@ -8,7 +8,13 @@ function auth(req, res, next) {
 
   if (authHeader && authHeader.startsWith('Bearer ')) {
     token = authHeader.split(' ')[1];
-  } else if (req.query && req.query.token) {
+  } else if (
+    req.query &&
+    req.query.token &&
+    req.method === 'GET' &&
+    (req.baseUrl === '/api/events' || req.originalUrl?.split('?')[0] === '/api/events')
+  ) {
+    // Allow query-string token ONLY on the SSE event stream (EventSource cannot send headers)
     token = req.query.token;
   }
 
@@ -30,7 +36,7 @@ function auth(req, res, next) {
     if (err.name === 'TokenExpiredError') {
       return errorResponse(res, 'Authentication token has expired', 'TOKEN_EXPIRED', {}, 401);
     }
-    return errorResponse(res, 'Invalid authentication token', 'UNAUTHORIZED', {}, 401);
+    return errorResponse(res, 'Invalid authentication token', 'INVALID_TOKEN', {}, 401);
   }
 }
 

@@ -5,6 +5,7 @@ const { authenticate } = require('../middleware/auth');
 const { authorize } = require('../middleware/rbac');
 const asyncHandler = require('../middleware/asyncHandler');
 const { successResponse } = require('../utils/response');
+const { isDemoFallbackEnabled } = require('../utils/demoFallback');
 const inventoryService = require('../services/inventoryService');
 
 const router = express.Router();
@@ -34,6 +35,7 @@ router.get(
       const list = await inventoryService.listInventory();
       return successResponse(res, list);
     } catch (_err) {
+      if (!isDemoFallbackEnabled()) throw _err;
       return successResponse(res, demoStore.getInventory());
     }
   })
@@ -47,6 +49,7 @@ router.get(
       const item = await inventoryService.getInventoryByProductId(req.params.productId);
       return successResponse(res, item);
     } catch (_err) {
+      if (_err?.statusCode || !isDemoFallbackEnabled()) throw _err;
       const item = demoStore.getInventory().find(i => i.product_id === Number(req.params.productId));
       return successResponse(res, item || demoStore.getInventory()[0]);
     }
@@ -83,7 +86,10 @@ router.put(
         }).catch(() => {});
       }
       return successResponse(res, updated);
-    } catch (_err) {
+    } catch (err) {
+      if ((err && err.statusCode) || !isDemoFallbackEnabled()) {
+        throw err;
+      }
       const updated = demoStore.adjustInventory(req.params.productId, payload);
       if (updated && updated.on_hand_quantity <= (updated.reorder_point || 30)) {
         const eventHub = require('../services/eventHub');
@@ -108,6 +114,7 @@ router.get(
       const movements = await inventoryService.getMovements(req.params.productId);
       return successResponse(res, movements);
     } catch (_err) {
+      if (!isDemoFallbackEnabled()) throw _err;
       return successResponse(res, demoStore.movements);
     }
   })

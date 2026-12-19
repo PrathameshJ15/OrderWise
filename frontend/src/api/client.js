@@ -1,11 +1,20 @@
 import axios from 'axios';
 
 const getApiBaseUrl = () => {
-  if (import.meta.env.VITE_API_BASE_URL) return import.meta.env.VITE_API_BASE_URL;
-  if (typeof window !== 'undefined' && window.location.hostname && window.location.hostname !== 'localhost') {
-    return `http://${window.location.hostname}:4000/api`;
+  const envUrl = import.meta.env.VITE_API_BASE_URL;
+  if (typeof window !== 'undefined' && window.location.hostname && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+    // If envUrl is a remote public production URL (e.g. on Render/Railway), use it
+    if (envUrl && !envUrl.includes('localhost') && !envUrl.includes('127.0.0.1')) {
+      return envUrl;
+    }
+    // Only use LAN port-4000 convenience fallback in Vite development mode
+    if (import.meta.env.DEV) {
+      return `http://${window.location.hostname}:4000/api`;
+    }
+    // In production, prefer same-origin /api if VITE_API_BASE_URL was omitted
+    return '/api';
   }
-  return 'http://localhost:4000/api';
+  return envUrl || 'http://localhost:4000/api';
 };
 
 export const API_BASE_URL = getApiBaseUrl();
@@ -30,13 +39,53 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor to normalize responses and handle 401s
+// Single-flight refresh state to avoid concurrent refresh storms
+let refreshPromise = null;
+
+// Response interceptor to normalize responses, attempt silent refresh, and handle 401s
 apiClient.interceptors.response.use(
   (response) => {
     return response.data;
   },
-  (error) => {
+  async (error) => {
     const status = error.response?.status;
+    const originalRequest = error.config || {};
+    const url = originalRequest.url || '';
+    const isAuthEndpoint =
+      url.includes('/auth/login') || url.includes('/auth/register') || url.includes('/auth/refresh');
+
+    // Attempt one-time token refresh on 401 if a refresh token is available
+    if (status === 401 && !isAuthEndpoint && !originalRequest._retry) {
+      const refreshToken = localStorage.getItem('orderwise_refresh_token');
+      if (refreshToken) {
+        originalRequest._retry = true;
+        try {
+          if (!refreshPromise) {
+            refreshPromise = axios
+              .post(`${API_BASE_URL}/auth/refresh`, { refreshToken })
+              .then((res) => res.data?.data?.token || res.data?.token || null)
+              .finally(() => {
+                refreshPromise = null;
+              });
+          }
+          const newToken = await refreshPromise;
+          if (newToken) {
+            localStorage.setItem('orderwise_token', newToken);
+            originalRequest.headers = originalRequest.headers || {};
+            originalRequest.headers.Authorization = `Bearer ${newToken}`;
+            return apiClient(originalRequest);
+          }
+        } catch {
+          // Fall through to logout below
+        }
+      }
+
+      localStorage.removeItem('orderwise_token');
+      localStorage.removeItem('orderwise_refresh_token');
+      localStorage.removeItem('orderwise_user');
+      window.dispatchEvent(new CustomEvent('orderwise:unauthorized'));
+    }
+
     const errorData = error.response?.data || {
       success: false,
       error: {
@@ -44,13 +93,6 @@ apiClient.interceptors.response.use(
         message: error.message || 'Network request failed',
       },
     };
-
-    // If token is expired or unauthorized (and not on login attempt), clear token & notify
-    if (status === 401 && !error.config?.url?.includes('/auth/login')) {
-      localStorage.removeItem('orderwise_token');
-      localStorage.removeItem('orderwise_user');
-      window.dispatchEvent(new CustomEvent('orderwise:unauthorized'));
-    }
 
     return Promise.reject(errorData);
   }

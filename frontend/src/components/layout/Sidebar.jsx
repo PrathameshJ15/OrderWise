@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import LanguageSwitcher from '../ui/LanguageSwitcher';
@@ -37,25 +37,53 @@ export const ADMIN_NAV_ITEMS = [
 export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }) {
   const { user } = useAuth();
   const userRole = (user?.role || 'admin').toLowerCase();
+  const touchStartX = useRef(null);
+  const [dragOffsetX, setDragOffsetX] = useState(0);
 
   const authorizedNavItems = ADMIN_NAV_ITEMS.filter((item) =>
     item.roles.includes(userRole)
   );
+
+  const handleTouchStart = (e) => {
+    if (!mobileOpen) return;
+    touchStartX.current = e.touches?.[0]?.clientX ?? null;
+  };
+
+  const handleTouchMove = (e) => {
+    if (!mobileOpen || touchStartX.current === null) return;
+    const currentX = e.touches?.[0]?.clientX ?? touchStartX.current;
+    const delta = currentX - touchStartX.current;
+    if (delta < 0) {
+      setDragOffsetX(Math.max(-288, delta));
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (dragOffsetX < -70) {
+      onCloseMobile();
+    }
+    setDragOffsetX(0);
+    touchStartX.current = null;
+  };
 
   return (
     <>
       {/* Mobile Backdrop */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 bg-black/70 z-40 lg:hidden backdrop-blur-xs"
+          className="fixed inset-0 bg-black/70 z-40 lg:hidden backdrop-blur-xs ow-fade-in"
           onClick={onCloseMobile}
           aria-hidden="true"
         />
       )}
 
-      {/* Sidebar Container: w-72 prevents truncation of long labels */}
+      {/* Sidebar Container: w-72 prevents truncation of long labels; swipe left to close on mobile */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-s border-r border-bd flex flex-col font-sans transition-all duration-200 ease-in-out lg:translate-x-0 ${
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        style={mobileOpen && dragOffsetX < 0 ? { transform: `translateX(${dragOffsetX}px)`, transition: 'none' } : undefined}
+        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-s border-r border-bd flex flex-col font-sans transition-transform duration-200 ease-out lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -71,10 +99,10 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
           <button
             type="button"
             onClick={onCloseMobile}
-            className="lg:hidden p-1.5 rounded-full text-t2 hover:text-t cursor-pointer"
+            className="lg:hidden w-11 h-11 flex items-center justify-center rounded-full text-t2 hover:text-t hover:bg-s2 cursor-pointer touch-tap"
             aria-label="Close sidebar"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
@@ -103,19 +131,27 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
                 end={item.exact}
                 onClick={onCloseMobile}
                 className={({ isActive }) =>
-                  `flex items-center space-x-3 px-3.5 py-2.5 min-h-[42px] rounded-[8px] text-[14px] font-medium transition-colors active:scale-[0.99] ${
+                  `flex items-center space-x-3 px-3.5 py-2.5 min-h-[44px] rounded-[8px] text-[14px] font-medium transition-colors touch-tap ${
                     isActive
                       ? 'bg-ac text-white font-semibold shadow-xs'
                       : 'text-t2 hover:text-t hover:bg-s2'
                   }`
                 }
               >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span className="flex-1 whitespace-nowrap">{item.name}</span>
-                {item.badge && (
-                  <span className="text-[11px] px-2 py-0.5 rounded-[6px] font-sans font-semibold ml-auto bg-ac/10 text-ac">
-                    {item.badge}
-                  </span>
+                {({ isActive }) => (
+                  <>
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span className="flex-1 whitespace-nowrap">{item.name}</span>
+                    {item.badge && (
+                      <span
+                        className={`text-[11px] px-2 py-0.5 rounded-[6px] font-sans font-semibold ml-auto ${
+                          isActive ? 'bg-white/20 text-white' : 'bg-ac/10 text-ac'
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </>
                 )}
               </NavLink>
             );
@@ -132,7 +168,7 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
         </div>
 
         {/* Sidebar Footer */}
-        <div className="p-4 border-t border-bd bg-bg/40 text-[12px] text-t2 flex items-center justify-between font-sans">
+        <div className="p-4 border-t border-bd bg-bg/40 text-[12px] text-t2 flex items-center justify-between font-sans pb-safe">
           <div className="flex items-center space-x-2">
             <span className="w-2 h-2 rounded-full bg-ok inline-block" />
             <span>Deterministic engine</span>

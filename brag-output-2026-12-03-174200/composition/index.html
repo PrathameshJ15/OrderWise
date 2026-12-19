@@ -1,0 +1,1515 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>OrderWise — Allocate Smarter. Fulfill What Matters.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg: #0A0A0A;
+        --surface: #161616;
+        --surface-2: #1C1C1C;
+        --border: #2E2E32;
+        --text: #F2F2F2;
+        --text-2: #B8B8C2;
+        --crimson: #C62828;
+        --crimson-bright: #E53935;
+        --crimson-text: #FF6B6B;
+        --ok: #4ADE80;
+        --ok-bg: rgba(74, 222, 128, 0.14);
+        --ok-bd: rgba(74, 222, 128, 0.35);
+        --warn: #F5B544;
+        --no: #FF7A7A;
+        --no-bg: rgba(255, 122, 122, 0.13);
+        --no-bd: rgba(255, 122, 122, 0.35);
+        --font-display: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-mono: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+
+      /* Shared World Background */
+      .bg-grid {
+        position: absolute;
+        inset: 0;
+        background-size: 56px 56px;
+        background-image:
+          linear-gradient(to right, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+        -webkit-mask-image: radial-gradient(ellipse 86% 72% at 50% 45%, black 30%, transparent 90%);
+        mask-image: radial-gradient(ellipse 86% 72% at 50% 45%, black 30%, transparent 90%);
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .ambient-halo {
+        position: absolute;
+        top: 26%;
+        left: 62%;
+        width: 1100px;
+        height: 680px;
+        transform: translate(-50%, -50%);
+        background: radial-gradient(
+          ellipse 60% 55% at 50% 50%,
+          rgba(225, 29, 50, 0.22) 0%,
+          rgba(198, 40, 40, 0.11) 38%,
+          rgba(69, 10, 22, 0.05) 65%,
+          transparent 100%
+        );
+        filter: blur(70px);
+        pointer-events: none;
+        z-index: 2;
+        will-change: transform, opacity;
+      }
+
+      .ambient-halo-secondary {
+        position: absolute;
+        bottom: -140px;
+        left: 120px;
+        width: 720px;
+        height: 440px;
+        background: radial-gradient(
+          ellipse 60% 55% at 40% 60%,
+          rgba(198, 40, 40, 0.14) 0%,
+          rgba(69, 10, 22, 0.06) 55%,
+          transparent 100%
+        );
+        filter: blur(80px);
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      .waves-tr {
+        position: absolute;
+        top: -40px;
+        right: -60px;
+        width: 1180px;
+        height: 700px;
+        pointer-events: none;
+        z-index: 3;
+        will-change: transform;
+      }
+
+      .waves-bl {
+        position: absolute;
+        bottom: -20px;
+        left: -30px;
+        width: 680px;
+        height: 360px;
+        pointer-events: none;
+        z-index: 3;
+        opacity: 0.55;
+        will-change: transform;
+      }
+
+      /* Persistent Brand Chrome */
+      .chrome-top {
+        position: absolute;
+        top: 48px;
+        left: 96px;
+        right: 96px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 40;
+      }
+
+      .brand-lockup {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .brand-lockup img {
+        width: 40px;
+        height: 40px;
+        object-fit: contain;
+        border-radius: 10px;
+      }
+
+      .brand-name {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 28px;
+        letter-spacing: -0.03em;
+        color: var(--text);
+      }
+
+      .brand-name span {
+        color: var(--crimson-bright);
+      }
+
+      .chrome-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 18px;
+        border-radius: 999px;
+        background: rgba(22, 22, 22, 0.88);
+        border: 1px solid var(--border);
+        font-family: var(--font-mono);
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text-2);
+        letter-spacing: 0.02em;
+      }
+
+      .chrome-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--crimson-bright);
+        box-shadow: 0 0 12px rgba(229, 57, 53, 0.8);
+      }
+
+      /* Scene Container Contract */
+      .clip {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+      }
+
+      .scene {
+        position: absolute;
+        inset: 0;
+        padding: 132px 96px 76px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 20;
+      }
+
+      /* Typography & Shared Components */
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--font-mono);
+        font-size: 15px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--crimson-text);
+        margin-bottom: 18px;
+      }
+
+      .hero-h1 {
+        font-family: var(--font-display);
+        font-size: 84px;
+        font-weight: 800;
+        line-height: 1.04;
+        letter-spacing: -0.035em;
+        color: var(--text);
+      }
+
+      .hero-h1 .accent {
+        color: var(--crimson-bright);
+      }
+
+      .hero-h1 .muted {
+        color: var(--text-2);
+        font-weight: 700;
+      }
+
+      .section-h2 {
+        font-family: var(--font-display);
+        font-size: 56px;
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+        color: var(--text);
+      }
+
+      .lead-copy {
+        font-size: 24px;
+        line-height: 1.48;
+        color: var(--text-2);
+        max-width: 680px;
+        margin-top: 22px;
+      }
+
+      .card {
+        background: rgba(22, 22, 22, 0.94);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+      }
+
+      /* Scene 1 Layout */
+      .s1-grid {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1.06fr 1fr;
+        gap: 64px;
+        align-items: center;
+      }
+
+      .s1-iso-card {
+        width: 100%;
+        border-radius: 20px;
+        background: rgba(22, 22, 22, 0.95);
+        border: 1px solid var(--border);
+        overflow: hidden;
+        box-shadow: 0 28px 90px rgba(0, 0, 0, 0.65), 0 0 80px rgba(198, 40, 40, 0.14);
+      }
+
+      .card-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--border);
+        background: rgba(28, 28, 28, 0.85);
+        font-family: var(--font-mono);
+        font-size: 14px;
+        color: var(--text-2);
+      }
+
+      .card-topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .card-footerbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 24px;
+        border-top: 1px solid var(--border);
+        background: rgba(28, 28, 28, 0.65);
+        font-family: var(--font-mono);
+        font-size: 14px;
+        color: var(--text-2);
+      }
+
+      .s1-metrics-row {
+        display: flex;
+        gap: 18px;
+        margin-top: 36px;
+      }
+
+      .mini-stat {
+        padding: 16px 22px;
+        border-radius: 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        min-width: 190px;
+      }
+
+      .mini-stat-label {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        color: var(--text-2);
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .mini-stat-val {
+        font-family: var(--font-display);
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--text);
+      }
+
+      .mini-stat-val.crimson {
+        color: var(--crimson-text);
+      }
+
+      /* Scene 2 Layout */
+      .s2-wrap {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 0.92fr 1.12fr;
+        gap: 56px;
+        align-items: center;
+      }
+
+      .rule-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin-top: 32px;
+      }
+
+      .rule-chip {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px 20px;
+        border-radius: 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+      }
+
+      .rule-num {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: rgba(198, 40, 40, 0.2);
+        border: 1px solid rgba(229, 57, 53, 0.45);
+        color: var(--crimson-text);
+        font-family: var(--font-mono);
+        font-size: 15px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .rule-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .rule-sub {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        color: var(--text-2);
+        margin-top: 2px;
+      }
+
+      .queue-card {
+        padding: 32px 34px;
+      }
+
+      .queue-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        padding-bottom: 22px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .sku-title {
+        font-family: var(--font-display);
+        font-size: 30px;
+        font-weight: 800;
+        color: var(--text);
+        margin-top: 6px;
+      }
+
+      .stock-pill {
+        padding: 10px 18px;
+        border-radius: 12px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        font-family: var(--font-mono);
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .queue-row {
+        padding: 20px 22px;
+        border-radius: 14px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        margin-top: 16px;
+      }
+
+      .queue-row-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+
+      .cust-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .cust-name {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .prio-tag {
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+      }
+
+      .prio-high {
+        background: rgba(245, 181, 68, 0.14);
+        border: 1px solid rgba(245, 181, 68, 0.4);
+        color: var(--warn);
+      }
+
+      .prio-med {
+        background: rgba(184, 184, 194, 0.12);
+        border: 1px solid rgba(184, 184, 194, 0.35);
+        color: var(--text-2);
+      }
+
+      .status-text {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .status-ok { color: var(--ok); }
+      .status-no { color: var(--no); }
+
+      .progress-track {
+        width: 100%;
+        height: 11px;
+        border-radius: 6px;
+        background: #0D0D10;
+        border: 1px solid #2A2A2E;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 6px;
+      }
+
+      .queue-reason {
+        font-family: var(--font-mono);
+        font-size: 13.5px;
+        color: var(--text-2);
+        margin-top: 10px;
+      }
+
+      /* Scene 3 Layout (AI Co-Pilot & Human Approval) */
+      .s3-grid {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 0.95fr 1.08fr;
+        gap: 60px;
+        align-items: center;
+      }
+
+      .principle-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin-top: 30px;
+      }
+
+      .principle-item {
+        padding: 16px 22px;
+        border-radius: 14px;
+        background: var(--surface);
+        border-left: 4px solid var(--crimson-bright);
+        border-top: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .ai-card {
+        padding: 34px;
+        position: relative;
+        border-color: rgba(229, 57, 53, 0.45);
+      }
+
+      .ai-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: rgba(198, 40, 40, 0.16);
+        border: 1px solid rgba(229, 57, 53, 0.45);
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--crimson-text);
+      }
+
+      .evidence-box {
+        margin-top: 22px;
+        padding: 20px 22px;
+        border-radius: 14px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+      }
+
+      .evidence-label {
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        color: var(--text-2);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 10px;
+      }
+
+      .evidence-quote {
+        font-size: 19px;
+        line-height: 1.45;
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      .ai-rec-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 22px;
+        padding: 18px 22px;
+        border-radius: 14px;
+        background: #121215;
+        border: 1px solid var(--border);
+      }
+
+      .ai-actions {
+        margin-top: 26px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .btn-approve {
+        position: relative;
+        flex: 1;
+        height: 58px;
+        border-radius: 12px;
+        background: var(--crimson);
+        color: #FFFFFF;
+        font-family: var(--font-sans);
+        font-size: 19px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        box-shadow: 0 8px 28px rgba(198, 40, 40, 0.42);
+      }
+
+      .btn-override {
+        height: 58px;
+        padding: 0 24px;
+        border-radius: 12px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-size: 17px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .audit-seal {
+        margin-top: 20px;
+        padding: 14px 18px;
+        border-radius: 12px;
+        background: var(--ok-bg);
+        border: 1px solid var(--ok-bd);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ok);
+      }
+
+      .sim-cursor {
+        position: absolute;
+        width: 30px;
+        height: 30px;
+        z-index: 60;
+        pointer-events: none;
+        filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.7));
+      }
+
+      .click-ripple {
+        position: absolute;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        border: 3px solid #FFFFFF;
+        pointer-events: none;
+        z-index: 59;
+      }
+
+      /* Scene 4 Layout (Simulation Lab) */
+      .s4-wrap {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+      }
+
+      .s4-top {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 32px;
+      }
+
+      .sandbox-banner {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 20px;
+        border-radius: 14px;
+        background: var(--ok-bg);
+        border: 1px solid var(--ok-bd);
+        font-family: var(--font-mono);
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ok);
+        white-space: nowrap;
+      }
+
+      .s4-panels {
+        display: grid;
+        grid-template-columns: 0.9fr 1.15fr;
+        gap: 28px;
+      }
+
+      .s4-panel {
+        padding: 28px 30px;
+      }
+
+      .scenario-pill {
+        margin-top: 18px;
+        padding: 16px 20px;
+        border-radius: 14px;
+        background: rgba(198, 40, 40, 0.14);
+        border: 1px solid rgba(229, 57, 53, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .stock-compare {
+        margin-top: 20px;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 16px;
+        align-items: center;
+      }
+
+      .stock-box {
+        padding: 18px 20px;
+        border-radius: 14px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+      }
+
+      .diff-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 22px;
+        border-radius: 14px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        margin-top: 14px;
+      }
+
+      .diff-badge-from {
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: var(--no-bg);
+        border: 1px solid var(--no-bd);
+        color: var(--no);
+        font-family: var(--font-mono);
+        font-size: 13.5px;
+        font-weight: 600;
+      }
+
+      .diff-badge-to {
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: var(--ok-bg);
+        border: 1px solid var(--ok-bd);
+        color: var(--ok);
+        font-family: var(--font-mono);
+        font-size: 13.5px;
+        font-weight: 700;
+      }
+
+      .kpi-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+      }
+
+      .kpi-card {
+        padding: 22px 26px;
+        border-radius: 16px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+      }
+
+      .kpi-num {
+        font-family: var(--font-display);
+        font-size: 42px;
+        font-weight: 800;
+        color: var(--text);
+        margin: 6px 0 4px;
+      }
+
+      /* Scene 5 Finale */
+      .s5-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        max-width: 1120px;
+      }
+
+      .s5-logo-wrap {
+        width: 116px;
+        height: 116px;
+        border-radius: 28px;
+        background: rgba(22, 22, 22, 0.92);
+        border: 1px solid rgba(229, 57, 53, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 90px rgba(225, 29, 50, 0.35);
+        margin-bottom: 34px;
+      }
+
+      .s5-logo-wrap img {
+        width: 72px;
+        height: 72px;
+        object-fit: contain;
+      }
+
+      .s5-headline {
+        font-family: var(--font-display);
+        font-size: 88px;
+        font-weight: 800;
+        line-height: 1.04;
+        letter-spacing: -0.035em;
+        color: var(--text);
+      }
+
+      .s5-headline span {
+        color: var(--crimson-bright);
+      }
+
+      .s5-sub {
+        font-size: 25px;
+        color: var(--text-2);
+        line-height: 1.45;
+        max-width: 820px;
+        margin-top: 24px;
+      }
+
+      .s5-pills {
+        display: flex;
+        gap: 18px;
+        margin-top: 38px;
+      }
+
+      .s5-pill {
+        padding: 13px 24px;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        font-family: var(--font-mono);
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .s5-pill .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--ok);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="22"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- AUDIO TRACKS -->
+      <audio
+        id="bg-music"
+        class="clip"
+        data-start="0"
+        data-duration="22"
+        data-track-index="10"
+        data-volume="0.34"
+        data-fade-in="0.25"
+        data-fade-out="1.2"
+        src="assets/music/happy-beats-business-moves-vol-12-by-ende-dot-app.mp3"
+      ></audio>
+
+      <!-- Motion-matched SFX (Low/Medium HF risk picks from sfx-analysis.md, exact media durations) -->
+      <audio id="sfx-hook" class="clip" data-start="0.52" data-duration="0.11" data-track-index="11" data-volume="0.56" src="assets/sfx/interface/drop_001.ogg"></audio>
+      <audio id="sfx-s2-cut" class="clip" data-start="3.78" data-duration="0.15" data-track-index="12" data-volume="0.58" src="assets/sfx/impact/impactSoft_medium_004.ogg"></audio>
+      <audio id="sfx-s2-bars" class="clip" data-start="4.35" data-duration="0.50" data-track-index="13" data-volume="0.54" src="assets/sfx/casino/card-slide-1.ogg"></audio>
+      <audio id="sfx-s2-fill" class="clip" data-start="4.90" data-duration="0.19" data-track-index="14" data-volume="0.58" src="assets/sfx/interface/drop_002.ogg"></audio>
+      <audio id="sfx-s3-drop" class="clip" data-start="8.70" data-duration="0.18" data-track-index="15" data-volume="0.64" src="assets/sfx/impact/impactSoft_medium_001.ogg"></audio>
+      <audio id="sfx-s3-click" class="clip" data-start="11.18" data-duration="0.01" data-track-index="16" data-volume="0.65" src="assets/sfx/interface/click_003.ogg"></audio>
+      <audio id="sfx-s3-approve" class="clip" data-start="11.32" data-duration="0.12" data-track-index="17" data-volume="0.60" src="assets/sfx/interface/bong_001.ogg"></audio>
+      <audio id="sfx-s4-cut" class="clip" data-start="13.08" data-duration="0.15" data-track-index="18" data-volume="0.58" src="assets/sfx/impact/impactSoft_medium_004.ogg"></audio>
+      <audio id="sfx-s4-flip" class="clip" data-start="14.70" data-duration="0.11" data-track-index="19" data-volume="0.58" src="assets/sfx/interface/drop_001.ogg"></audio>
+      <audio id="sfx-s5-finale" class="clip" data-start="17.44" data-duration="1.48" data-track-index="20" data-volume="0.65" src="assets/sfx/impact/impactBell_heavy_000.ogg"></audio>
+
+      <!-- PERSISTENT WORLD LAYERS -->
+      <div class="bg-grid"></div>
+      <div id="halo-main" class="ambient-halo"></div>
+      <div class="ambient-halo-secondary"></div>
+
+      <!-- Shared Animated Red Wave SVG Gradients -->
+      <svg style="position:absolute;width:0;height:0;" aria-hidden="true">
+        <defs>
+          <linearGradient id="owRedWaveStrokeTR" x1="0%" y1="0%" x2="100%" y2="85%">
+            <stop offset="0%" stop-color="#450A16" stop-opacity="0.25" />
+            <stop offset="25%" stop-color="#991B1B" stop-opacity="0.75" />
+            <stop offset="55%" stop-color="#E11D32" stop-opacity="1" />
+            <stop offset="78%" stop-color="#E53935" stop-opacity="0.85" />
+            <stop offset="100%" stop-color="#0A0A0A" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="owRedWaveStrokeBL" x1="0%" y1="100%" x2="100%" y2="20%">
+            <stop offset="0%" stop-color="#450A16" stop-opacity="0.25" />
+            <stop offset="30%" stop-color="#991B1B" stop-opacity="0.75" />
+            <stop offset="60%" stop-color="#E11D32" stop-opacity="0.95" />
+            <stop offset="100%" stop-color="#0A0A0A" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- Top-Right Signature OrderWise Wave Mesh -->
+      <svg id="waves-tr" class="waves-tr" data-layout-allow-overflow viewBox="0 0 1200 650" fill="none" aria-hidden="true">
+        <path d="M 80,-40 C 240,110 500,190 760,140 C 890,115 970,60 1060,10" stroke="url(#owRedWaveStrokeTR)" stroke-width="2.4" stroke-opacity="0.85" stroke-linecap="round" />
+        <path d="M 110,-30 C 270,125 520,205 780,158 C 910,132 990,80 1070,30" stroke="url(#owRedWaveStrokeTR)" stroke-width="2.0" stroke-opacity="0.75" stroke-linecap="round" />
+        <path d="M 145,-20 C 300,142 545,222 805,178 C 930,152 1010,102 1085,55" stroke="url(#owRedWaveStrokeTR)" stroke-width="1.6" stroke-opacity="0.65" stroke-linecap="round" />
+        <path d="M 185,-10 C 335,162 575,242 830,200 C 955,175 1030,128 1100,82" stroke="url(#owRedWaveStrokeTR)" stroke-width="1.8" stroke-opacity="0.70" stroke-linecap="round" />
+        <path d="M 230,0 C 375,184 610,265 860,225 C 980,200 1055,155 1115,112" stroke="url(#owRedWaveStrokeTR)" stroke-width="2.2" stroke-opacity="0.80" stroke-linecap="round" />
+        <path d="M 280,15 C 420,208 650,290 890,252 C 1005,228 1078,185 1130,145" stroke="url(#owRedWaveStrokeTR)" stroke-width="1.4" stroke-opacity="0.60" stroke-linecap="round" />
+        <path d="M 335,30 C 470,235 695,318 925,282 C 1035,258 1100,218 1145,180" stroke="url(#owRedWaveStrokeTR)" stroke-width="1.3" stroke-opacity="0.50" stroke-linecap="round" />
+        <path d="M 320,-60 C 420,130 680,210 940,320 C 1020,360 1080,410 1120,480" stroke="url(#owRedWaveStrokeTR)" stroke-width="1.8" stroke-opacity="0.55" stroke-linecap="round" />
+        <path d="M 405,-30 C 505,162 745,248 1005,365 C 1075,405 1130,460 1160,530" stroke="url(#owRedWaveStrokeTR)" stroke-width="1.8" stroke-opacity="0.50" stroke-linecap="round" />
+      </svg>
+
+      <!-- Bottom-Left Signature OrderWise Wave Mesh -->
+      <svg id="waves-bl" class="waves-bl" data-layout-allow-overflow viewBox="0 0 1100 600" fill="none" aria-hidden="true">
+        <path d="M -50,480 C 80,410 220,350 420,380 C 560,400 680,460 820,530" stroke="url(#owRedWaveStrokeBL)" stroke-width="1.8" stroke-opacity="0.45" stroke-linecap="round" />
+        <path d="M -30,510 C 110,440 265,382 465,418 C 600,438 720,495 860,560" stroke="url(#owRedWaveStrokeBL)" stroke-width="1.5" stroke-opacity="0.38" stroke-linecap="round" />
+        <path d="M -10,540 C 140,470 315,420 515,460 C 640,478 760,530 900,590" stroke="url(#owRedWaveStrokeBL)" stroke-width="1.6" stroke-opacity="0.34" stroke-linecap="round" />
+        <path d="M 20,570 C 180,510 370,462 570,505 C 680,520 800,570 940,620" stroke="url(#owRedWaveStrokeBL)" stroke-width="1.2" stroke-opacity="0.28" stroke-linecap="round" />
+      </svg>
+
+      <!-- Persistent Top Chrome -->
+      <header class="chrome-top">
+        <div class="brand-lockup">
+          <img src="assets/logo-icon.png" alt="OrderWise" />
+          <div class="brand-name">Order<span>Wise</span></div>
+        </div>
+        <div class="chrome-pill" data-layout-ignore>
+          <span class="chrome-dot"></span>
+          <span id="chrome-status-text">PRIORITY ALLOCATION &amp; SUPPLY INTELLIGENCE</span>
+        </div>
+      </header>
+
+      <!-- ================================================================== -->
+      <!-- SCENE 1: THE SCARCITY HOOK & 30° ISOMETRIC WAREHOUSE (0.00s - 3.82s) -->
+      <!-- ================================================================== -->
+      <section id="scene-1" class="scene clip" data-start="0" data-duration="3.82" data-track-index="0">
+        <div class="s1-grid">
+          <div>
+            <div id="s1-eyebrow" class="eyebrow" data-layout-ignore>
+              <span>GAUGE-P300</span>
+              <span>&bull;</span>
+              <span>SCARCITY CONFLICT DETECTED</span>
+            </div>
+            <h1 class="hero-h1">
+              <div id="s1-line1">40 units in stock.</div>
+              <div id="s1-line2" class="accent">75 units ordered.</div>
+              <div id="s1-line3" class="muted">Who gets fulfilled?</div>
+            </h1>
+            <div id="s1-stats" class="s1-metrics-row">
+              <div class="mini-stat">
+                <span class="mini-stat-label" data-layout-ignore>ON HAND</span>
+                <span class="mini-stat-val">40 units</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label" data-layout-ignore>COMPETING DEMAND</span>
+                <span class="mini-stat-val crimson">75 units</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label" data-layout-ignore>SHORTAGE GAP</span>
+                <span class="mini-stat-val crimson">-35 units</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real 30° IsometricWarehouseVisual SVG from frontend/src/components/3d/IsometricWarehouseVisual.jsx -->
+          <div id="s1-iso" class="s1-iso-card">
+            <div class="card-topbar" data-layout-ignore>
+              <div class="card-topbar-left">
+                <span class="chrome-dot"></span>
+                <span>Automated Facility &bull; Priority Routing</span>
+              </div>
+              <span>Real-time Dispatch</span>
+            </div>
+            <div style="padding: 18px 26px;">
+              <svg viewBox="-333 -120 667 480" style="width:100%;height:auto;display:block;overflow:visible;">
+                <!-- Layer 0: Slab & Grid -->
+                <g id="iso-slab">
+                  <polygon points="-323.9,153.0 0.0,340.0 0.0,326.4 -323.9,139.4" fill="#111111" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" />
+                  <polygon points="323.9,153.0 0.0,340.0 0.0,326.4 323.9,139.4" fill="#0c0c0c" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" />
+                  <polygon points="0.0,-47.6 323.9,139.4 0.0,326.4 -323.9,139.4" fill="#1d1d1d" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" />
+                  <polyline points="17.7,-23.8 -282.7,149.6" stroke="#262626" stroke-width=".7" fill="none" />
+                  <polyline points="-17.7,-23.8 282.7,149.6" stroke="#262626" stroke-width=".7" fill="none" />
+                  <polyline points="47.1,-6.8 -253.2,166.6" stroke="#262626" stroke-width=".7" fill="none" />
+                  <polyline points="-47.1,-6.8 253.2,166.6" stroke="#262626" stroke-width=".7" fill="none" />
+                  <polyline points="76.6,10.2 -223.8,183.6" stroke="#262626" stroke-width=".7" fill="none" />
+                  <polyline points="-76.6,10.2 223.8,183.6" stroke="#262626" stroke-width=".7" fill="none" />
+                  <polyline points="106.0,27.2 -194.3,200.6" stroke="#262626" stroke-width=".7" fill="none" />
+                  <polyline points="-106.0,27.2 194.3,200.6" stroke="#262626" stroke-width=".7" fill="none" />
+                  <polyline points="135.4,44.2 -164.9,217.6" stroke="#262626" stroke-width=".7" fill="none" />
+                  <polyline points="-135.4,44.2 164.9,217.6" stroke="#262626" stroke-width=".7" fill="none" />
+                  <polyline points="164.9,61.2 -135.4,234.6" stroke="#262626" stroke-width=".7" fill="none" />
+                  <polyline points="-164.9,61.2 135.4,234.6" stroke="#262626" stroke-width=".7" fill="none" />
+                  <polyline points="194.3,78.2 -106.0,251.6" stroke="#262626" stroke-width=".7" fill="none" />
+                  <polyline points="-194.3,78.2 106.0,251.6" stroke="#262626" stroke-width=".7" fill="none" />
+                  <polyline points="223.8,95.2 -76.6,268.6" stroke="#262626" stroke-width=".7" fill="none" />
+                  <polyline points="-223.8,95.2 76.6,268.6" stroke="#262626" stroke-width=".7" fill="none" />
+                  <polyline points="253.2,112.2 -47.1,285.6" stroke="#262626" stroke-width=".7" fill="none" />
+                  <polyline points="-253.2,112.2 47.1,285.6" stroke="#262626" stroke-width=".7" fill="none" />
+                  <polyline points="282.7,129.2 -17.7,302.6" stroke="#262626" stroke-width=".7" fill="none" />
+                  <polyline points="-282.7,129.2 17.7,302.6" stroke="#262626" stroke-width=".7" fill="none" />
+                  <polyline points="0.0,71.4 88.3,122.4 0.0,173.4 97.2,229.5" fill="none" stroke="#E50914" stroke-width="2.2" stroke-dasharray="5,5" />
+                  <polyline points="-88.3,122.4 -185.5,178.5" fill="none" stroke="#555" stroke-width="1.3" stroke-dasharray="4 5" />
+                </g>
+
+                <!-- Layer 1: Isometric Storage Boxes -->
+                <g id="iso-boxes-neutral">
+                  <g><polygon points="-58.9,20.4 0.0,54.4 0.0,13.6 -58.9,-20.4" fill="#1b1b1b" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /><polygon points="58.9,20.4 0.0,54.4 0.0,13.6 58.9,-20.4" fill="#121212" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /><polygon points="0.0,-54.4 58.9,-20.4 0.0,13.6 -58.9,-20.4" fill="#2c2c2c" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /></g>
+                  <g><polygon points="29.4,71.4 88.3,105.4 88.3,71.4 29.4,37.4" fill="#1b1b1b" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /><polygon points="147.2,71.4 88.3,105.4 88.3,71.4 147.2,37.4" fill="#121212" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /><polygon points="88.3,3.4 147.2,37.4 88.3,71.4 29.4,37.4" fill="#2c2c2c" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /></g>
+                  <g><polygon points="-147.2,71.4 -88.3,105.4 -88.3,44.2 -147.2,10.2" fill="#1b1b1b" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /><polygon points="-29.4,71.4 -88.3,105.4 -88.3,44.2 -29.4,10.2" fill="#121212" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /><polygon points="-88.3,-23.8 -29.4,10.2 -88.3,44.2 -147.2,10.2" fill="#2c2c2c" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /></g>
+                  <g><polygon points="117.8,122.4 176.7,156.4 176.7,102.0 117.8,68.0" fill="#1b1b1b" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /><polygon points="235.6,122.4 176.7,156.4 176.7,102.0 235.6,68.0" fill="#121212" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /><polygon points="176.7,34.0 235.6,68.0 176.7,102.0 117.8,68.0" fill="#2c2c2c" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /></g>
+                  <g><polygon points="-235.6,122.4 -176.7,156.4 -176.7,122.4 -235.6,88.4" fill="#1b1b1b" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /><polygon points="-117.8,122.4 -176.7,156.4 -176.7,122.4 -117.8,88.4" fill="#121212" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /><polygon points="-176.7,54.4 -117.8,88.4 -176.7,122.4 -235.6,88.4" fill="#2c2c2c" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /></g>
+                  <g><polygon points="-147.2,173.4 -88.3,207.4 -88.3,159.8 -147.2,125.8" fill="#1b1b1b" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /><polygon points="-29.4,173.4 -88.3,207.4 -88.3,159.8 -29.4,125.8" fill="#121212" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /><polygon points="-88.3,91.8 -29.4,125.8 -88.3,159.8 -147.2,125.8" fill="#2c2c2c" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /></g>
+                  <g><polygon points="-58.9,224.4 0.0,258.4 0.0,190.4 -58.9,156.4" fill="#1b1b1b" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /><polygon points="58.9,224.4 0.0,258.4 0.0,190.4 58.9,156.4" fill="#121212" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /><polygon points="0.0,122.4 58.9,156.4 0.0,190.4 -58.9,156.4" fill="#2c2c2c" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /></g>
+                  <g><polygon points="-123.7,10.2 -88.3,30.6 -88.3,-3.4 -123.7,-23.8" fill="#1b1b1b" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /><polygon points="-53.0,10.2 -88.3,30.6 -88.3,-3.4 -53.0,-23.8" fill="#121212" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /><polygon points="-88.3,-44.2 -53.0,-23.8 -88.3,-3.4 -123.7,-23.8" fill="#2c2c2c" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /></g>
+                  <g><polygon points="53.0,37.4 88.3,57.8 88.3,30.6 53.0,10.2" fill="#1b1b1b" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /><polygon points="123.7,37.4 88.3,57.8 88.3,30.6 123.7,10.2" fill="#121212" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /><polygon points="88.3,-10.2 123.7,10.2 88.3,30.6 53.0,10.2" fill="#2c2c2c" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /></g>
+                </g>
+
+                <!-- Priority Red Boxes -->
+                <g id="iso-boxes-priority">
+                  <g><polygon points="-58.9,122.4 0.0,156.4 0.0,74.8 -58.9,40.8" fill="#b30710" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /><polygon points="58.9,122.4 0.0,156.4 0.0,74.8 58.9,40.8" fill="#7a0509" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /><polygon points="0.0,6.8 58.9,40.8 0.0,74.8 -58.9,40.8" fill="#ff2f3a" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /></g>
+                  <g><polygon points="29.4,173.4 88.3,207.4 88.3,166.6 29.4,132.6" fill="#b30710" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /><polygon points="147.2,173.4 88.3,207.4 88.3,166.6 147.2,132.6" fill="#7a0509" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /><polygon points="88.3,98.6 147.2,132.6 88.3,166.6 29.4,132.6" fill="#ff2f3a" stroke="#3a3a3a" stroke-width=".8" stroke-linejoin="round" /></g>
+                </g>
+
+                <!-- Labels & Route Dot (GSAP-driven deterministically) -->
+                <g id="iso-labels" data-layout-ignore>
+                  <line x1="0.0" y1="40.8" x2="0.0" y2="26.8" stroke="#E50914" />
+                  <rect x="-56" y="4.8" width="112" height="23" rx="11.5" fill="#C62828" stroke="#E50914" />
+                  <text x="0.0" y="20" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#FFFFFF" font-weight="600">Critical order</text>
+
+                  <line x1="88.3" y1="132.6" x2="88.3" y2="118.6" stroke="#3a3a3a" />
+                  <rect x="35" y="96.6" width="106" height="23" rx="11.5" fill="#161616" stroke="#3a3a3a" />
+                  <text x="88.3" y="112" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#F2F2F2" font-weight="600">High priority</text>
+                </g>
+
+                <!-- Animated Priority Route Indicator Dot -->
+                <circle id="iso-route-dot" cx="0.0" cy="71.4" r="5" fill="#FF4D58" stroke="#FFFFFF" stroke-width="1.5" />
+              </svg>
+            </div>
+            <div class="card-footerbar" data-layout-ignore>
+              <span>Priority route active &bull; 11 Storage bays monitored</span>
+              <span>Zero over-allocation</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SCENE 2: LIVE ALLOCATION QUEUE & DETERMINISTIC ENGINE (3.82s - 8.74s) -->
+      <!-- ================================================================== -->
+      <section id="scene-2" class="scene clip" data-start="3.82" data-duration="4.92" data-track-index="1">
+        <div class="s2-wrap">
+          <div>
+            <div id="s2-eyebrow" class="eyebrow" data-layout-ignore>DETERMINISTIC ENGINE</div>
+            <h2 id="s2-title" class="section-h2">
+              Same inputs.<br />Same mathematical<br /><span style="color:var(--crimson-bright)">allocation.</span>
+            </h2>
+            <p id="s2-desc" class="lead-copy" style="font-size:28px;">
+              Sorted atomically by rules — never guesswork.
+            </p>
+            <div class="rule-list">
+              <div id="s2-rule-1" class="rule-chip">
+                <div class="rule-num" data-layout-ignore>01</div>
+                <div>
+                  <div class="rule-title" style="font-size:24px;">Approved Priority Tier</div>
+                  <div class="rule-sub" data-layout-ignore>Critical &gt; High &gt; Medium &gt; Low</div>
+                </div>
+              </div>
+              <div id="s2-rule-2" class="rule-chip">
+                <div class="rule-num" data-layout-ignore>02</div>
+                <div>
+                  <div class="rule-title" style="font-size:24px;">Promised Delivery Date</div>
+                  <div class="rule-sub" data-layout-ignore>Earliest commitment prioritized first</div>
+                </div>
+              </div>
+              <div id="s2-rule-3" class="rule-chip">
+                <div class="rule-num" data-layout-ignore>03</div>
+                <div>
+                  <div class="rule-title" style="font-size:24px;">Order Arrival &amp; Min Qty</div>
+                  <div class="rule-sub" data-layout-ignore>FIFO tie-break + partial threshold check</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="s2-queue-card" class="card queue-card">
+            <div class="queue-header">
+              <div>
+                <div data-layout-ignore style="display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:13px;color:var(--text-2);">
+                  <span class="chrome-dot"></span>
+                  <span>Live allocation queue</span>
+                </div>
+                <div class="sku-title">Pressure Gauge Pro (GAUGE-P300)</div>
+              </div>
+              <div class="stock-pill" data-layout-ignore>
+                <span id="s2-stock-remaining">40</span> / 40 on hand
+              </div>
+            </div>
+
+            <!-- Order 1: Charlie -->
+            <div id="s2-row-1" class="queue-row">
+              <div class="queue-row-top">
+                <div class="cust-info">
+                  <span class="cust-name" style="font-size:24px;">Charlie &middot; #103</span>
+                  <span class="prio-tag prio-high" data-layout-ignore>HIGH</span>
+                </div>
+                <span id="s2-status-1" class="status-text status-ok" style="font-size:22px;">Fulfilled 30/30</span>
+              </div>
+              <div class="progress-track">
+                <div id="s2-bar-1" class="progress-fill" style="background:var(--ok);"></div>
+              </div>
+              <div class="queue-reason" data-layout-ignore>Earliest promised date &bull; 30 allocated (10 left)</div>
+            </div>
+
+            <!-- Order 2: Alice -->
+            <div id="s2-row-2" class="queue-row">
+              <div class="queue-row-top">
+                <div class="cust-info">
+                  <span class="cust-name" style="font-size:24px;">Alice &middot; #101</span>
+                  <span class="prio-tag prio-high" data-layout-ignore>HIGH</span>
+                </div>
+                <span id="s2-status-2" class="status-text status-no" style="font-size:22px;">Deferred 0/25</span>
+              </div>
+              <div class="progress-track">
+                <div id="s2-bar-2" class="progress-fill" style="background:var(--no);"></div>
+              </div>
+              <div class="queue-reason" data-layout-ignore>10 remaining &lt; min acceptable 15 units</div>
+            </div>
+
+            <!-- Order 3: Bob -->
+            <div id="s2-row-3" class="queue-row">
+              <div class="queue-row-top">
+                <div class="cust-info">
+                  <span class="cust-name" style="font-size:24px;">Bob &middot; #102</span>
+                  <span class="prio-tag prio-med" data-layout-ignore>MEDIUM</span>
+                </div>
+                <span id="s2-status-3" class="status-text status-no" style="font-size:22px;">Deferred 0/20</span>
+              </div>
+              <div class="progress-track">
+                <div id="s2-bar-3" class="progress-fill" style="background:var(--no);"></div>
+              </div>
+              <div class="queue-reason" data-layout-ignore>Partial delivery not permitted &bull; Audit reason saved</div>
+            </div>
+
+            <div class="card-footerbar" data-layout-ignore style="margin-top:20px;border-radius:12px;border:1px solid var(--border);">
+              <span>Deterministic resolution</span>
+              <span>Zero over-allocation</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SCENE 3: GOVERNED AI PRIORITY CO-PILOT (8.74s - 13.11s)            -->
+      <!-- ================================================================== -->
+      <section id="scene-3" class="scene clip" data-start="8.74" data-duration="4.37" data-track-index="2">
+        <div class="s3-grid">
+          <div>
+            <div id="s3-eyebrow" class="eyebrow" data-layout-ignore>GOVERNED AI CO-PILOT</div>
+            <h2 id="s3-title" class="section-h2">
+              AI recommends.<br />Rules validate.<br /><span style="color:var(--crimson-bright)">Humans approve.</span>
+            </h2>
+            <p id="s3-desc" class="lead-copy" style="font-size:28px;">
+              Groq Llama-3 scores notes. Humans hold the lock.
+            </p>
+            <div class="principle-stack">
+              <div id="s3-p1" class="principle-item" style="font-size:24px;">AI never updates priorities directly</div>
+              <div id="s3-p2" class="principle-item" style="font-size:24px;">Rule-based fallback offline</div>
+              <div id="s3-p3" class="principle-item" style="font-size:24px;">Immutable audit log per decision</div>
+            </div>
+          </div>
+
+          <div id="s3-ai-card" class="card ai-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div class="ai-badge" data-layout-ignore>
+                <span>GROQ LLAMA3-70B-8192 &bull; PRIORITY ASSISTANT</span>
+              </div>
+              <span data-layout-ignore style="font-family:var(--font-mono);font-size:14px;color:var(--text-2);">Order #102 &bull; GAUGE-P300</span>
+            </div>
+
+            <div class="evidence-box">
+              <span class="evidence-label" data-layout-ignore>Evidence Extracted from Order Notes</span>
+              <div class="evidence-quote" style="font-size:24px;">
+                &ldquo;Turbine line maintenance needs GAUGE-P300 Friday.&rdquo;
+              </div>
+            </div>
+
+            <div class="ai-rec-row">
+              <div>
+                <span data-layout-ignore style="font-family:var(--font-mono);font-size:13px;color:var(--text-2);display:block;">AI Suggested Tier</span>
+                <span style="font-family:var(--font-display);font-size:28px;font-weight:800;color:var(--crimson-text);">CRITICAL (Tier 4)</span>
+              </div>
+              <div style="text-align:right;">
+                <span data-layout-ignore style="font-family:var(--font-mono);font-size:13px;color:var(--text-2);display:block;">Confidence</span>
+                <span style="font-family:var(--font-mono);font-size:28px;font-weight:700;color:var(--ok);">HIGH</span>
+              </div>
+            </div>
+
+            <div class="ai-actions">
+              <div id="s3-approve-btn" class="btn-approve" style="font-size:22px;">
+                <span id="s3-approve-label">Approve Priority</span>
+              </div>
+              <div class="btn-override" data-layout-ignore>Override</div>
+            </div>
+
+            <div id="s3-audit-seal" class="audit-seal" style="font-size:20px;">
+              <span>&#10003; ADMIN APPROVAL STAMPED</span>
+              <span>AUDITED</span>
+            </div>
+
+            <!-- Simulated Pointer Cursor -->
+            <svg id="s3-cursor" class="sim-cursor" viewBox="0 0 24 24" fill="none" style="left:620px;top:490px;">
+              <path d="M4 2L20 11L12.5 13.5L10 21L4 2Z" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.8" stroke-linejoin="round" />
+            </svg>
+            <div id="s3-ripple" class="click-ripple" style="left:212px;top:384px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SCENE 4: ZERO-MUTATION SIMULATION LAB & KPIs (13.11s - 17.47s)     -->
+      <!-- ================================================================== -->
+      <section id="scene-4" class="scene clip" data-start="13.11" data-duration="4.36" data-track-index="3">
+        <div class="s4-wrap">
+          <div class="s4-top">
+            <div>
+              <div class="eyebrow" data-layout-ignore>SIMULATION LAB &amp; IMPACT ANALYZER</div>
+              <h2 class="section-h2">Test <span style="color:var(--crimson-bright)">what-if</span> restocks safely.</h2>
+            </div>
+            <div id="s4-sandbox-badge" class="sandbox-banner" style="font-size:20px;">
+              <span>&#10003; In-Memory Sandbox &mdash; Zero live mutation</span>
+            </div>
+          </div>
+
+          <div class="s4-panels">
+            <!-- Left: Scenario Control -->
+            <div id="s4-left" class="card s4-panel">
+              <span data-layout-ignore style="font-family:var(--font-mono);font-size:13px;color:var(--text-2);letter-spacing:0.08em;text-transform:uppercase;">Active Scenario Model</span>
+              <h3 style="font-family:var(--font-display);font-size:28px;font-weight:800;margin-top:8px;">Inventory Receipt Surge</h3>
+
+              <div class="scenario-pill">
+                <div>
+                  <div data-layout-ignore style="font-family:var(--font-mono);font-size:13px;color:var(--text-2);">Target SKU</div>
+                  <div style="font-size:22px;font-weight:700;color:var(--text);">GAUGE-P300</div>
+                </div>
+                <div style="font-family:var(--font-mono);font-size:28px;font-weight:800;color:var(--ok);">+50 units</div>
+              </div>
+
+              <div class="stock-compare">
+                <div class="stock-box">
+                  <span data-layout-ignore style="font-family:var(--font-mono);font-size:13px;color:var(--text-2);display:block;">BASELINE ON HAND</span>
+                  <span style="font-family:var(--font-display);font-size:34px;font-weight:800;color:var(--no);">40 units</span>
+                </div>
+                <div style="font-family:var(--font-mono);font-size:28px;color:var(--text-2);">&rarr;</div>
+                <div class="stock-box" style="border-color:var(--ok-bd);background:rgba(74,222,128,0.08);">
+                  <span data-layout-ignore style="font-family:var(--font-mono);font-size:13px;color:var(--text-2);display:block;">SIMULATED STOCK</span>
+                  <span id="s4-sim-stock" style="font-family:var(--font-display);font-size:34px;font-weight:800;color:var(--ok);">90 units</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Before / After Impact Diff -->
+            <div id="s4-right" class="card s4-panel">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span data-layout-ignore style="font-family:var(--font-mono);font-size:13px;color:var(--text-2);letter-spacing:0.08em;text-transform:uppercase;">Before / After Run Diff</span>
+                <span id="s4-diff-summary" data-layout-ignore style="font-family:var(--font-mono);font-size:14px;font-weight:700;color:var(--ok);">2 IMPROVEMENTS &bull; 75 / 75 FULFILLED</span>
+              </div>
+
+              <div id="s4-diff-1" class="diff-row">
+                <div>
+                  <div style="font-size:22px;font-weight:700;color:var(--text);">Charlie &middot; #103</div>
+                  <div data-layout-ignore style="font-family:var(--font-mono);font-size:13px;color:var(--text-2);">30 / 30 units &bull; Unchanged</div>
+                </div>
+                <span class="diff-badge-to" data-layout-ignore>Fulfilled 30/30</span>
+              </div>
+
+              <div id="s4-diff-2" class="diff-row">
+                <div>
+                  <div style="font-size:22px;font-weight:700;color:var(--text);">Alice &middot; #101</div>
+                  <div data-layout-ignore style="font-family:var(--font-mono);font-size:13px;color:var(--ok);">Delta +25 units &bull; Newly Fulfilled</div>
+                </div>
+                <div data-layout-ignore style="display:flex;align-items:center;gap:10px;">
+                  <span class="diff-badge-from">Deferred</span>
+                  <span style="color:var(--text-2);font-family:var(--font-mono);">&rarr;</span>
+                  <span class="diff-badge-to">Fulfilled 25/25</span>
+                </div>
+              </div>
+
+              <div id="s4-diff-3" class="diff-row">
+                <div>
+                  <div style="font-size:22px;font-weight:700;color:var(--text);">Bob &middot; #102</div>
+                  <div data-layout-ignore style="font-family:var(--font-mono);font-size:13px;color:var(--ok);">Delta +20 units &bull; Newly Fulfilled</div>
+                </div>
+                <div data-layout-ignore style="display:flex;align-items:center;gap:10px;">
+                  <span class="diff-badge-from">Deferred</span>
+                  <span style="color:var(--text-2);font-family:var(--font-mono);">&rarr;</span>
+                  <span class="diff-badge-to">Fulfilled 20/20</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real Operations KPI Strip from Home.jsx -->
+          <div id="s4-kpis" class="kpi-row">
+            <div class="kpi-card">
+              <span data-layout-ignore style="font-family:var(--font-mono);font-size:14px;color:var(--text-2);">Overall Fill Rate</span>
+              <div class="kpi-num">94.2%</div>
+              <span data-layout-ignore style="font-family:var(--font-mono);font-size:13px;color:var(--ok);">Target: &ge;90% deterministic</span>
+            </div>
+            <div class="kpi-card">
+              <span data-layout-ignore style="font-family:var(--font-mono);font-size:14px;color:var(--text-2);">Active Catalog</span>
+              <div class="kpi-num">15 items</div>
+              <span data-layout-ignore style="font-family:var(--font-mono);font-size:13px;color:var(--text-2);">Industrial components</span>
+            </div>
+            <div class="kpi-card" style="border-color:rgba(229,57,53,0.45);background:rgba(198,40,40,0.09);">
+              <span data-layout-ignore style="font-family:var(--font-mono);font-size:14px;color:var(--text-2);">Shortage Alerts</span>
+              <div class="kpi-num" style="color:var(--crimson-text);">1 critical</div>
+              <span data-layout-ignore style="font-family:var(--font-mono);font-size:13px;color:var(--text-2);">GAUGE-P300 below reorder point</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SCENE 5: GRAND FINALE & BRAND RESOLUTION (17.47s - 22.00s)         -->
+      <!-- ================================================================== -->
+      <section id="scene-5" class="scene clip" data-start="17.47" data-duration="4.53" data-track-index="4">
+        <div class="s5-wrap">
+          <div id="s5-logo" class="s5-logo-wrap">
+            <img src="assets/logo-icon.png" alt="OrderWise Logo" />
+          </div>
+          <h2 id="s5-headline" class="s5-headline">
+            Allocate Smarter.<br />Fulfill What <span>Matters.</span>
+          </h2>
+          <p id="s5-sub" class="s5-sub" style="font-size:28px;max-width:980px;">
+            AI recommends. Business rules validate. Authorized humans approve.
+          </p>
+          <div id="s5-pills" class="s5-pills">
+            <div class="s5-pill" style="font-size:22px;"><span class="dot"></span><span>Deterministic Rules</span></div>
+            <div class="s5-pill" style="font-size:22px;"><span class="dot"></span><span>Human-Governed AI</span></div>
+            <div class="s5-pill" style="font-size:22px;"><span class="dot"></span><span>Zero-Mutation Simulations</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+
+      // Master paused Hyperframes root timeline (22.00 seconds)
+      const tl = gsap.timeline({ paused: true });
+
+      // Chrome label updates across scenes (deterministic set callbacks)
+      tl.set('#chrome-status-text', { textContent: '01 • INVENTORY SCARCITY CONFLICT' }, 0);
+      tl.set('#chrome-status-text', { textContent: '02 • DETERMINISTIC ALLOCATION ENGINE' }, 3.82);
+      tl.set('#chrome-status-text', { textContent: '03 • HUMAN-GOVERNED AI PRIORITY' }, 8.74);
+      tl.set('#chrome-status-text', { textContent: '04 • ZERO-MUTATION SIMULATION LAB' }, 13.11);
+      tl.set('#chrome-status-text', { textContent: '05 • ORDERWISE SUPPLY INTELLIGENCE' }, 17.47);
+
+      // Persistent red wave ambient drift & audio-reactive crimson halo pulse (driven deterministically from vol-12 cues)
+      tl.to('#waves-tr', { x: -24, y: 14, rotation: -0.7, duration: 11, ease: 'sine.inOut' }, 0);
+      tl.to('#waves-tr', { x: 0, y: 0, rotation: 0, duration: 11, ease: 'sine.inOut' }, 11);
+      tl.to('#waves-bl', { x: 22, y: -12, duration: 11, ease: 'sine.inOut' }, 0);
+      tl.to('#waves-bl', { x: 0, y: 0, duration: 11, ease: 'sine.inOut' }, 11);
+
+      // Subtle audio-reactive halo breathing synced to vol-12 beat intensity peaks (0.56s, 4.39s, 8.74s drop, 13.11s, 17.47s)
+      tl.fromTo('#halo-main', { opacity: 0.72, scale: 0.96 }, { opacity: 0.92, scale: 1.03, duration: 0.35, ease: 'power2.out' }, 0.56); // beat-grid: 0.56s
+      tl.to('#halo-main', { opacity: 0.78, scale: 0.98, duration: 1.2, ease: 'sine.inOut' }, 1.2);
+      tl.to('#halo-main', { opacity: 1.0, scale: 1.09, duration: 0.3, ease: 'power3.out' }, 8.74); // beat-locked: 8.74s main drop
+      tl.to('#halo-main', { opacity: 0.85, scale: 1.02, duration: 1.0, ease: 'sine.inOut' }, 9.29);
+      tl.to('#halo-main', { opacity: 1.0, scale: 1.08, duration: 0.3, ease: 'power3.out' }, 13.11); // beat-locked: 13.11s
+      tl.to('#halo-main', { opacity: 0.86, scale: 1.02, duration: 1.0, ease: 'sine.inOut' }, 13.64);
+      tl.to('#halo-main', { opacity: 1.0, scale: 1.12, duration: 0.4, ease: 'power3.out' }, 17.47); // beat-locked: 17.47s finale
+
+      // =====================================================================
+      // SCENE 1 (0.00s - 3.82s): Scarcity Hook + 30° Isometric Warehouse
+      // =====================================================================
+      tl.fromTo('#s1-eyebrow', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out' }, 0.15);
+      tl.fromTo('#s1-line1', { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.32, ease: 'power4.out' }, 0.56); // beat-grid: 0.56s
+      tl.fromTo('#s1-line2', { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.32, ease: 'power4.out' }, 1.09); // beat-grid: 1.09s
+      tl.fromTo('#s1-line3', { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.32, ease: 'power4.out' }, 1.64); // beat-grid: 1.64s
+      tl.fromTo('#s1-stats .mini-stat', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.1, ease: 'power3.out' }, 1.85);
+
+      // Isometric Warehouse SVG build (l0 slab -> neutral boxes -> priority red boxes -> labels)
+      tl.fromTo('#s1-iso', { opacity: 0, y: 24, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: 'power3.out' }, 0.35);
+      tl.fromTo('#iso-boxes-neutral g', { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.04, ease: 'power2.out' }, 0.65);
+      tl.fromTo('#iso-boxes-priority g', { opacity: 0, y: -26 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.14, ease: 'back.out(1.4)' }, 1.15);
+      tl.fromTo('#iso-labels', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' }, 1.60);
+
+      // Route indicator dot moving deterministically along priority path (0,71.4 -> 88.3,122.4 -> 0,173.4 -> 97.2,229.5)
+      tl.to('#iso-route-dot', { attr: { cx: 88.3, cy: 122.4 }, duration: 0.9, ease: 'none' }, 0.9);
+      tl.to('#iso-route-dot', { attr: { cx: 0.0, cy: 173.4 }, duration: 0.9, ease: 'none' }, 1.8);
+      tl.to('#iso-route-dot', { attr: { cx: 97.2, cy: 229.5 }, duration: 0.9, ease: 'none' }, 2.7);
+
+      // Clean exit before Scene 2
+      tl.to('#scene-1', { opacity: 0, y: -18, duration: 0.22, ease: 'power2.in' }, 3.58);
+
+      // =====================================================================
+      // SCENE 2 (3.82s - 8.74s): Live Allocation Queue & Rules
+      // =====================================================================
+      tl.fromTo('#scene-2', { opacity: 0 }, { opacity: 1, duration: 0.18 }, 3.82); // beat-locked: 3.82s
+      tl.fromTo('#s2-eyebrow', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.28, ease: 'power3.out' }, 3.84);
+      tl.fromTo('#s2-title', { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power4.out' }, 3.92);
+      tl.fromTo('#s2-desc', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out' }, 4.10);
+
+      tl.fromTo('#s2-rule-1', { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.3, ease: 'power3.out' }, 4.39); // beat-grid: 4.39s
+      tl.fromTo('#s2-rule-2', { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.3, ease: 'power3.out' }, 4.91); // beat-grid: 4.91s
+      tl.fromTo('#s2-rule-3', { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.3, ease: 'power3.out' }, 5.34); // beat-grid: 5.34s
+
+      tl.fromTo('#s2-queue-card', { opacity: 0, x: 26 }, { opacity: 1, x: 0, duration: 0.4, ease: 'power3.out' }, 3.90);
+      tl.fromTo('#s2-row-1', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out' }, 4.39); // beat-grid: 4.39s
+      tl.fromTo('#s2-bar-1', { width: '0%' }, { width: '100%', duration: 0.65, ease: 'power2.out' }, 4.75);
+      tl.to({ val: 40 }, {
+        val: 10,
+        duration: 0.55,
+        ease: 'power2.out',
+        onUpdate: function () {
+          const el = document.getElementById('s2-stock-remaining');
+          if (el) el.textContent = String(Math.round(this.targets()[0].val));
+        }
+      }, 4.85);
+
+      tl.fromTo('#s2-row-2', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out' }, 5.34); // beat-grid: 5.34s
+      tl.fromTo('#s2-bar-2', { width: '0%' }, { width: '18%', duration: 0.4, ease: 'power2.out' }, 5.65);
+
+      tl.fromTo('#s2-row-3', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out' }, 6.00); // beat-grid: 6.00s
+      tl.fromTo('#s2-bar-3', { width: '0%' }, { width: '8%', duration: 0.35, ease: 'power2.out' }, 6.25);
+
+      // Hold clean 6.6s -> 8.5s for full reading time
+      tl.to('#scene-2', { opacity: 0, y: -18, duration: 0.22, ease: 'power2.in' }, 8.50);
+
+      // =====================================================================
+      // SCENE 3 (8.74s - 13.11s): Governed AI Priority Co-Pilot & Approval
+      // =====================================================================
+      tl.fromTo('#scene-3', { opacity: 0 }, { opacity: 1, duration: 0.16 }, 8.74); // beat-locked: 8.74s main drop
+      tl.fromTo('#s3-eyebrow', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.28, ease: 'power3.out' }, 8.76);
+      tl.fromTo('#s3-title', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power4.out' }, 8.84);
+      tl.fromTo('#s3-desc', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out' }, 9.05);
+
+      tl.fromTo('#s3-p1', { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.28, ease: 'power3.out' }, 9.29); // beat-grid: 9.29s
+      tl.fromTo('#s3-p2', { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.28, ease: 'power3.out' }, 9.83); // beat-grid: 9.83s
+      tl.fromTo('#s3-p3', { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.28, ease: 'power3.out' }, 10.37); // beat-grid: 10.37s
+
+      tl.fromTo('#s3-ai-card', { opacity: 0, scale: 0.96, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.38, ease: 'power3.out' }, 8.82);
+      tl.set('#s3-audit-seal', { opacity: 0, y: 10 }, 8.74);
+      tl.set('#s3-ripple', { opacity: 0, scale: 0.2 }, 8.74);
+
+      // Simulated cursor glides smoothly onto "Approve Priority" button and clicks!
+      tl.fromTo('#s3-cursor', { opacity: 0, x: 140, y: 80 }, { opacity: 1, x: -380, y: -102, duration: 0.85, ease: 'power2.inOut' }, 10.30);
+      tl.to('#s3-approve-btn', { scale: 0.95, duration: 0.09, ease: 'power2.in' }, 11.18);
+      tl.to('#s3-approve-btn', { scale: 1, backgroundColor: '#15803D', boxShadow: '0 8px 28px rgba(74,222,128,0.35)', duration: 0.22, ease: 'back.out(2)' }, 11.27);
+      tl.set('#s3-approve-label', { textContent: '✓ Approved (CRITICAL)' }, 11.27);
+      tl.fromTo('#s3-ripple', { opacity: 0.9, scale: 0.2 }, { opacity: 0, scale: 1.5, duration: 0.45, ease: 'power2.out' }, 11.20);
+      tl.fromTo('#s3-audit-seal', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.32, ease: 'power3.out' }, 11.35);
+
+      tl.to('#scene-3', { opacity: 0, y: -18, duration: 0.22, ease: 'power2.in' }, 12.88);
+
+      // =====================================================================
+      // SCENE 4 (13.11s - 17.47s): Simulation Lab & Impact Diff
+      // =====================================================================
+      tl.fromTo('#scene-4', { opacity: 0 }, { opacity: 1, duration: 0.16 }, 13.11); // beat-locked: 13.11s
+      tl.fromTo('#s4-left', { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.35, ease: 'power3.out' }, 13.20);
+      tl.fromTo('#s4-right', { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.35, ease: 'power3.out' }, 13.28);
+
+      tl.fromTo('#s4-diff-1', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power3.out' }, 13.64); // beat-grid: 13.64s
+      tl.fromTo('#s4-diff-2', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power3.out' }, 14.00);
+      tl.fromTo('#s4-diff-3', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power3.out' }, 14.36);
+      tl.fromTo('#s4-kpis .kpi-card', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.28, stagger: 0.06, ease: 'power3.out' }, 13.64);
+
+      tl.to('#scene-4', { opacity: 0, y: -18, duration: 0.22, ease: 'power2.in' }, 17.24);
+
+      // =====================================================================
+      // SCENE 5 (17.47s - 22.00s): Grand Finale
+      // =====================================================================
+      tl.fromTo('#scene-5', { opacity: 0 }, { opacity: 1, duration: 0.16 }, 17.47); // beat-locked: 17.47s
+      tl.fromTo('#s5-logo', { opacity: 0, scale: 0.85, y: 16 }, { opacity: 1, scale: 1, y: 0, duration: 0.42, ease: 'back.out(1.6)' }, 17.47);
+      tl.fromTo('#s5-headline', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.42, ease: 'power4.out' }, 17.65);
+      tl.fromTo('#s5-sub', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.38, ease: 'power3.out' }, 18.02);
+      tl.fromTo('#s5-pills .s5-pill', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.18, ease: 'power3.out' }, 18.56); // beat-grid: 18.56s
+
+      // Register paused timeline per Hyperframes contract
+      window.__timelines['main'] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

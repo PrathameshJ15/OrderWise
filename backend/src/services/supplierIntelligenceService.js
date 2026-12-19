@@ -9,7 +9,7 @@
  */
 
 const { query } = require('../config/db');
-const demoStore = require('./demoStore');
+const { isDemoFallbackEnabled } = require('../utils/demoFallback');
 
 /**
  * Calculates performance metrics for a single supplier from their purchase order history.
@@ -47,7 +47,7 @@ function calculateSupplierMetrics(supplier, purchaseOrders = []) {
   // Zero completed deliveries -> INSUFFICIENT_DATA (never invent fake metrics!)
   if (completedPOs.length === 0) {
     return {
-      supplier_id: supplier.id,
+      supplier_id: Number(supplier.id),
       supplier_name: supplier.name,
       supplier_code: supplier.code,
       contact_email: supplier.contact_email,
@@ -110,7 +110,7 @@ function calculateSupplierMetrics(supplier, purchaseOrders = []) {
   }
 
   return {
-    supplier_id: supplier.id,
+    supplier_id: Number(supplier.id),
     supplier_name: supplier.name,
     supplier_code: supplier.code,
     contact_email: supplier.contact_email,
@@ -155,6 +155,7 @@ async function getSupplierPerformanceOverview({ supplierId = null } = {}) {
     `);
     purchaseOrders = poRes.rows;
   } catch (_err) {
+    if (!isDemoFallbackEnabled()) throw _err;
     // In-memory demo fallback
     suppliers = [
       { id: 1, code: 'SUP-VALVETECH', name: 'ValveTech Precision Ltd', contact_email: 'sales@valvetech.example', lead_time_days: 5 },

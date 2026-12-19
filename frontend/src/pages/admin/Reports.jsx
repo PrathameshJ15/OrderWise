@@ -10,7 +10,7 @@ import {
   RefreshCw,
   Database,
 } from 'lucide-react';
-import apiClient from '../../api/client';
+import apiClient, { API_BASE_URL } from '../../api/client';
 import { useAuth } from '../../hooks/useAuth';
 
 export default function Reports() {
@@ -40,8 +40,7 @@ export default function Reports() {
   const handleExportCSV = async (type) => {
     setExportingType(type);
     try {
-      const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000/api';
-      const url = `${baseUrl}/reports/export/${type}`;
+      const url = `${API_BASE_URL}/reports/export/${type}`;
       
       const res = await fetch(url, {
         headers: {
@@ -70,14 +69,14 @@ export default function Reports() {
   };
 
   const kpis = data?.kpis || {
-    total_runs: 1,
-    total_orders: 5,
-    fulfilled_orders: 2,
-    deferred_orders: 2,
-    fill_rate_percent: 40,
-    inventory_valuation_usd: 68000,
-    ai_recommendations_count: 5,
-    ai_approval_rate_percent: 80,
+    total_runs: 0,
+    total_orders: 0,
+    fulfilled_orders: 0,
+    deferred_orders: 0,
+    fill_rate_percent: 0,
+    inventory_valuation_usd: 0,
+    ai_recommendations_count: 0,
+    ai_approval_rate_percent: 0,
   };
 
   const valuationProducts = data?.inventory_valuation_by_product || [];
@@ -127,7 +126,7 @@ export default function Reports() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-card border border-no/40 bg-[#291313] text-no text-[13px] flex items-center justify-between">
+        <div className="p-4 rounded-card border border-no/40 bg-no/10 text-no text-[13px] flex items-center justify-between">
           <span>{error}</span>
           <button onClick={() => setError(null)} className="underline hover:text-t text-[12px]">
             Dismiss
@@ -184,7 +183,7 @@ export default function Reports() {
           </div>
         </div>
 
-        <div className="p-5 rounded-card border border-no/40 bg-[#291313]">
+        <div className="p-5 rounded-card border border-no/40 bg-no/10">
           <div className="flex items-center justify-between text-no text-[12px] font-mono mb-2">
             <span>Deferred Demand</span>
             <AlertOctagon className="h-4 w-4 text-no" />
@@ -225,7 +224,7 @@ export default function Reports() {
       </div>
 
       {/* Two Column Section: Deferred Orders & Inventory Valuation */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {/* Deferred Demand Breakdown */}
         <div className="card-base space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-bd">
@@ -240,7 +239,7 @@ export default function Reports() {
             </span>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-3 max-h-[520px] overflow-y-auto pr-1">
             {deferredOrders.length === 0 ? (
               <div className="p-6 text-center text-[14px] text-t2 rounded-card border border-bd/40">
                 No orders deferred in current allocation run.
@@ -283,9 +282,9 @@ export default function Reports() {
             </span>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-auto max-h-[520px] pr-1">
             <table className="w-full text-[14px] text-left">
-              <thead>
+              <thead className="sticky top-0 bg-s z-10">
                 <tr className="border-b border-bd text-t2 text-[12px] font-sans font-medium uppercase tracking-wider">
                   <th className="pb-3">SKU / Product</th>
                   <th className="pb-3 text-right">On-Hand</th>

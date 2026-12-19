@@ -43,24 +43,24 @@ export default function ForecastDepthVisual({ forecasts = [] }) {
 
   return (
     <div className="card-base p-6 space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#2A2A2A] pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-bd pb-3">
         <div className="flex items-center space-x-2">
-          <Layers className="h-4 w-4 text-[#E50914]" />
-          <h3 className="text-[16px] font-bold text-white">
+          <Layers className="h-4 w-4 text-ac" />
+          <h3 className="text-[16px] font-bold text-t">
             3D Horizon Depth Radar: Stock vs. Projected Demand
           </h3>
         </div>
 
         {/* Product SKU Selector */}
         <div className="flex items-center space-x-2">
-          <label htmlFor="forecastSkuSelect" className="text-[12px] font-mono text-[#A8A8A8]">
+          <label htmlFor="forecastSkuSelect" className="text-[12px] font-mono text-t2">
             Product:
           </label>
           <select
             id="forecastSkuSelect"
             value={selectedSku}
             onChange={(e) => setSelectedSku(e.target.value)}
-            className="bg-[#232323] border border-[#2A2A2A] rounded-full px-3 py-1 text-[12px] font-mono text-white focus:outline-none focus:border-[#E50914]"
+            className="bg-s2 border border-bd rounded-full px-3 py-1 text-[12px] font-mono text-t focus:outline-none focus:border-ac"
           >
             {forecasts.map((f) => (
               <option key={f.sku} value={f.sku}>
@@ -192,21 +192,21 @@ export default function ForecastDepthVisual({ forecasts = [] }) {
         )}
       </div>
 
-      <div className="flex items-center justify-between text-[11px] font-mono text-[#A8A8A8] pt-1">
+      <div className="flex items-center justify-between text-[11px] font-mono text-t2 pt-1">
         <span className="flex items-center space-x-1.5">
           {isShortage ? (
             <>
-              <AlertTriangle className="h-3.5 w-3.5 text-[#FF7A7A]" />
-              <span className="text-[#FF7A7A]">30-Day Demand exceeds available stock &bull; Shortage risk</span>
+              <AlertTriangle className="h-3.5 w-3.5 text-no" />
+              <span className="text-no">30-Day Demand exceeds available stock &bull; Shortage risk</span>
             </>
           ) : (
             <>
-              <ShieldCheck className="h-3.5 w-3.5 text-[#4ADE80]" />
-              <span className="text-[#4ADE80]">Stock adequate across 30-day projection</span>
+              <ShieldCheck className="h-3.5 w-3.5 text-ok" />
+              <span className="text-ok">Stock adequate across 30-day projection</span>
             </>
           )}
         </span>
-        <span className="text-[#8A8A8A]">Exponential smoothing &bull; Proportional height</span>
+        <span className="text-muted">Exponential smoothing &bull; Proportional height</span>
       </div>
     </div>
   );

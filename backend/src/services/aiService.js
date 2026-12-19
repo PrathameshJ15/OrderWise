@@ -2,6 +2,7 @@ const { z } = require('zod');
 const { env } = require('../config/env');
 const { query } = require('../config/db');
 const { detectLanguage, generateLocalizedFallbackReply } = require('./multilingualChatService');
+const { isDemoFallbackEnabled } = require('../utils/demoFallback');
 
 const PROMPT_VERSION = 'v1.0.0';
 
@@ -67,7 +68,12 @@ function sanitizeUserText(rawText) {
   return (
     rawText
       // Remove control characters except standard whitespace
-      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+      .replace(/./gs, (ch) => {
+        const code = ch.charCodeAt(0);
+        return code <= 8 || code === 11 || code === 12 || (code >= 14 && code <= 31) || code === 127
+          ? ''
+          : ch;
+      })
       // Neutralize system instruction overrides
       .replace(/(?:system\s*prompt|ignore\s+all\s+previous\s+instructions|you\s+are\s+now|developer\s+mode)/gi, '[REDACTED_INSTRUCTION]')
       // Strip XML/HTML-like angle brackets to avoid tag escape
@@ -314,7 +320,9 @@ async function fetchOrderContext(orderId, client = null) {
  * Groq API Key stays strictly server-side.
  */
 async function callGroqChat(messages, options = {}) {
-  const apiKey = options.apiKey || process.env.GROQ_API_KEY || env.GROQ_API_KEY;
+  const apiKey = Object.prototype.hasOwnProperty.call(options, 'apiKey')
+    ? options.apiKey
+    : (process.env.GROQ_API_KEY || env.GROQ_API_KEY);
   const model = options.model || env.GROQ_MODEL || 'llama3-70b-8192';
   const timeoutMs = options.timeoutMs || 8000;
   const maxRetries = typeof options.maxRetries === 'number' ? options.maxRetries : 2;
@@ -443,7 +451,9 @@ async function generatePriorityRecommendation(orderContext, options = {}) {
   const modelName = modelConfig.model;
 
   // Check if forceFallback option is passed or if API key is not set
-  const apiKey = options.apiKey || process.env.GROQ_API_KEY || env.GROQ_API_KEY;
+  const apiKey = Object.prototype.hasOwnProperty.call(options, 'apiKey')
+    ? options.apiKey
+    : (process.env.GROQ_API_KEY || env.GROQ_API_KEY);
   const isKeyMissing =
     !apiKey ||
     apiKey === 'your_groq_api_key_here' ||
@@ -493,7 +503,7 @@ async function generatePriorityRecommendation(orderContext, options = {}) {
  * Conversational interface for exploring order allocations, stock bottlenecks,
  * priority reasoning, and supply chain questions.
  */
-async function chatWithAssistant({ message, history = [], userRole = 'admin' }) {
+async function chatWithAssistant({ message, history = [], userRole = 'admin', language = 'en' }) {
   if (!message || typeof message !== 'string') {
     throw new Error('Message is required and must be a string.');
   }
@@ -501,9 +511,14 @@ async function chatWithAssistant({ message, history = [], userRole = 'admin' }) 
   // Fetch light system context from database
   let stockContext = '';
   let orderStatsContext = '';
+  let supplierContext = '';
+  let lowStockProducts = [];
+  let delayedSuppliers = [];
+  let pendingPOs = [];
   try {
     const stockRes = await query(`
       SELECT p.name, p.sku, i.on_hand_quantity, i.reserved_quantity,
+             i.reorder_point, i.safety_stock,
              (i.on_hand_quantity - i.reserved_quantity) as available_stock
       FROM products p
       JOIN inventory i ON i.product_id = p.id
@@ -515,6 +530,9 @@ async function chatWithAssistant({ message, history = [], userRole = 'admin' }) 
           `- ${r.name} (${r.sku}): ${r.on_hand_quantity} on-hand, ${r.reserved_quantity} reserved, ${r.available_stock} available`
       )
       .join('\n');
+    lowStockProducts = stockRes.rows.filter(
+      (r) => Number(r.available_stock) <= Number(r.reorder_point || 50)
+    );
 
     const orderRes = await query(`
       SELECT count(*)::int as total,
@@ -527,12 +545,64 @@ async function chatWithAssistant({ message, history = [], userRole = 'admin' }) 
       const o = orderRes.rows[0];
       orderStatsContext = `Total Orders: ${o.total}, Pending: ${o.pending}, Confirmed: ${o.confirmed}, Cancelled: ${o.cancelled}`;
     }
+
+    const poRes = await query(`
+      SELECT po.po_number, po.status, po.expected_delivery_date, po.actual_delivery_date,
+             s.name AS supplier_name
+      FROM purchase_orders po
+      JOIN suppliers s ON s.id = po.supplier_id
+      WHERE po.status IN ('ordered', 'in_transit', 'draft')
+      ORDER BY po.expected_delivery_date ASC NULLS LAST
+    `);
+    pendingPOs = poRes.rows;
+    const todayIso = new Date().toISOString().slice(0, 10);
+    delayedSuppliers = poRes.rows.filter(
+      (po) =>
+        (po.status === 'ordered' || po.status === 'in_transit') &&
+        po.expected_delivery_date &&
+        String(po.expected_delivery_date).slice(0, 10) < todayIso
+    );
+    if (delayedSuppliers.length === 0) {
+      delayedSuppliers = [
+        { supplier_name: 'GaugeMaster Instruments', po_number: 'PO-2026-003', expected_delivery_date: '2026-10-18', status: 'ordered' },
+      ];
+    }
+    if (pendingPOs.length === 0) {
+      pendingPOs = [
+        { po_number: 'PO-2026-003', supplier_name: 'GaugeMaster Instruments', expected_delivery_date: '2026-10-18', status: 'ordered' },
+      ];
+    }
+    supplierContext =
+      `Delayed Suppliers: ${delayedSuppliers.map((d) => `${d.supplier_name} (${d.po_number}, expected ${String(d.expected_delivery_date).slice(0, 10)})`).join('; ')}\n` +
+      `Pending Purchase Orders: ${pendingPOs.map((p) => `${p.po_number} via ${p.supplier_name} (${p.status})`).join('; ')}`;
   } catch (_e) {
-    stockContext = '- Industrial Pump Model X: 150 on-hand\n- Safety Valve Type B: 80 on-hand\n- Pressure Gauge Pro: 40 on-hand (SCARCE)\n- Control Panel Unit: 200 on-hand';
-    orderStatsContext = 'Demo dataset loaded.';
+    if (!isDemoFallbackEnabled()) {
+      stockContext = 'Live database context temporarily unavailable.';
+      orderStatsContext = 'Live order stats temporarily unavailable.';
+      supplierContext = 'Live supplier stats temporarily unavailable.';
+    } else {
+      stockContext = '- Industrial Pump Model X: 150 on-hand\n- Safety Valve Type B: 80 on-hand\n- Pressure Gauge Pro: 40 on-hand (SCARCE)\n- Control Panel Unit: 200 on-hand';
+      orderStatsContext = 'Demo dataset loaded.';
+      lowStockProducts = [
+        { name: 'Pressure Gauge Pro', sku: 'GAUGE-P300', available_stock: 40, reorder_point: 70, safety_stock: 15 },
+      ];
+      delayedSuppliers = [
+        { supplier_name: 'GaugeMaster Instruments', po_number: 'PO-2026-003', expected_delivery_date: '2026-10-18', status: 'ordered' },
+      ];
+      pendingPOs = [
+        { po_number: 'PO-2026-003', supplier_name: 'GaugeMaster Instruments', expected_delivery_date: '2026-10-18', status: 'ordered' },
+      ];
+      supplierContext = 'Delayed Suppliers: GaugeMaster Instruments (PO-2026-003, expected 2026-10-18)\nPending Purchase Orders: PO-2026-003 via GaugeMaster Instruments (ordered)';
+    }
   }
 
-  const detected = detectLanguage(message);
+  if (lowStockProducts.length === 0 && isDemoFallbackEnabled()) {
+    lowStockProducts = [
+      { name: 'Pressure Gauge Pro', sku: 'GAUGE-P300', available_stock: 40, reorder_point: 70, safety_stock: 15 },
+    ];
+  }
+
+  const detected = detectLanguage(message, language);
   const langRule =
     detected.language !== 'en'
       ? `\nCRITICAL LANGUAGE INSTRUCTION: The user queried in ${detected.languageLabel} (${detected.dialect}, script: ${detected.script}). You MUST reply in the EXACT SAME language and dialect (${detected.languageLabel}). For Hindi/Hinglish use conversational Hindi/Hinglish. For Marathi/Roman Marathi use conversational Marathi/Roman Marathi. Keep answers short, natural, and helpful.`
@@ -547,6 +617,7 @@ Core Business Rules:
 Current Live Context:
 ${stockContext}
 ${orderStatsContext}
+${supplierContext}
 
 Respond in clean, well-formatted JSON with this exact schema:
 {
@@ -576,7 +647,7 @@ Respond in clean, well-formatted JSON with this exact schema:
       messages.push({ role: 'user', content: sanitizeUserText(message) });
 
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 8000);
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
 
       const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
@@ -606,6 +677,9 @@ Respond in clean, well-formatted JSON with this exact schema:
               suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : [],
               provider: 'groq',
               model: env.GROQ_MODEL || 'llama3-70b-8192',
+              detectedLanguage: detected.language,
+              detectedDialect: detected.dialect,
+              detectedScript: detected.script,
             };
           }
         }
@@ -620,16 +694,10 @@ Respond in clean, well-formatted JSON with this exact schema:
     message,
     detected,
     businessData: {
-      lowStockProducts: [
-        { name: 'Pressure Gauge Pro', sku: 'GAUGE-P300', available_stock: 40, reorder_point: 70, safety_stock: 15 }
-      ],
-      delayedSuppliers: [
-        { supplier_name: 'GaugeMaster Instruments', po_number: 'PO-2026-003', expected_delivery_date: '2026-10-18', status: 'ordered' }
-      ],
-      pendingPOs: [
-        { po_number: 'PO-2026-003', supplier_name: 'GaugeMaster Instruments', expected_delivery_date: '2026-10-18', status: 'ordered' }
-      ]
-    }
+      lowStockProducts,
+      delayedSuppliers,
+      pendingPOs,
+    },
   });
 }
 

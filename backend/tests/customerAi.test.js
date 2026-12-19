@@ -24,12 +24,14 @@ describe('Customer AI Capabilities Acceptance Tests', () => {
   });
 
   it('handles keyword fallback matching in natural language prompts', async () => {
-    const prompt = 'Looking for some servo motors and fans for our factory';
+    const prompt = 'Looking for some pumps and valves for our factory';
     const result = await parseOrderPrompt(prompt);
 
     expect(result.draft_items.length).toBeGreaterThanOrEqual(1);
-    const hasServoOrFan = result.draft_items.some((i) => i.sku === 'SVM-003' || i.sku === 'ICF-015');
-    expect(hasServoOrFan).toBe(true);
+    const hasMatchedCatalogItem = result.draft_items.some((i) =>
+      ['PUMP-X100', 'VALVE-B200', 'HPA-011', 'PCV-008'].includes(i.sku)
+    );
+    expect(hasMatchedCatalogItem).toBe(true);
   });
 
   it('generates product recommendations with valid stock and reasoning', async () => {

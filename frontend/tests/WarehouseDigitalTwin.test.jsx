@@ -1,7 +1,7 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import WarehouseDigitalTwin from '../src/components/3d/WarehouseDigitalTwin';
+import WarehouseDigitalTwin, { TOUR_STAGES } from '../src/components/3d/WarehouseDigitalTwin';
 import { ThemeProvider } from '../src/contexts/ThemeContext';
 
 describe('WarehouseDigitalTwin 3D Visualization Tests', () => {
@@ -52,6 +52,7 @@ describe('WarehouseDigitalTwin 3D Visualization Tests', () => {
     expect(screen.getAllByText(/SIMULATED OUTCOME/i).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /^Baseline State$/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Simulated Outcome$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Start Tour/i })).toBeInTheDocument();
   });
 
   it('toggles between Baseline State and Simulated Outcome modes', () => {
@@ -143,5 +144,134 @@ describe('WarehouseDigitalTwin 3D Visualization Tests', () => {
     expect(screen.getByText(/Partially Allocated/i)).toBeInTheDocument();
     expect(screen.getByText(/Shortage \/ Deferred/i)).toBeInTheDocument();
     expect(screen.getByText(/Available Free Stock/i)).toBeInTheDocument();
+  });
+
+  // ==========================================================================
+  // PHASE 27: GUIDED CINEMATIC 3D WAREHOUSE FLYTHROUGH TEST SUITE
+  // ==========================================================================
+  it('validates TOUR_STAGES defines all 7 sequential cinematic stages', () => {
+    expect(TOUR_STAGES).toHaveLength(7);
+    expect(TOUR_STAGES[0].title).toBe('Full Warehouse Overview');
+    expect(TOUR_STAGES[1].title).toBe('Warehouse Entrance');
+    expect(TOUR_STAGES[2].title).toBe('Enter Warehouse');
+    expect(TOUR_STAGES[3].title).toBe('Aisle Exploration');
+    expect(TOUR_STAGES[4].title).toBe('Storage Zone');
+    expect(TOUR_STAGES[5].title).toBe('Rack Inspection');
+    expect(TOUR_STAGES[6].title).toBe('Product-Level Inspection');
+  });
+
+  it('starts guided flythrough and steps through stages via Next and Previous', () => {
+    render(
+      <ThemeProvider>
+        <WarehouseDigitalTwin products={mockProducts} activeResult={mockActiveResult} />
+      </ThemeProvider>
+    );
+
+    // Click "Start Tour" in top toolbar
+    const startBtn = screen.getByRole('button', { name: /Start Tour/i });
+    fireEvent.click(startBtn);
+
+    // Tour is now active - verify Stage 1 header & HUD
+    expect(screen.getAllByText(/Stage 1 of 7/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Full Warehouse Overview/i).length).toBeGreaterThan(0);
+
+    // Click "Next" to advance to Stage 2: Warehouse Entrance
+    const nextBtn = screen.getByRole('button', { name: /^Next$/i });
+    fireEvent.click(nextBtn);
+    expect(screen.getAllByText(/Stage 2 of 7/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Warehouse Entrance/i).length).toBeGreaterThan(0);
+
+    // Click "Next" to advance to Stage 3: Enter Warehouse
+    fireEvent.click(nextBtn);
+    expect(screen.getAllByText(/Stage 3 of 7/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Enter Warehouse/i).length).toBeGreaterThan(0);
+
+    // Click "Previous" to return back to Stage 2
+    const prevBtn = screen.getByRole('button', { name: /Previous/i });
+    fireEvent.click(prevBtn);
+    expect(screen.getAllByText(/Stage 2 of 7/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Warehouse Entrance/i).length).toBeGreaterThan(0);
+  });
+
+  it('allows jumping directly to any stage via stepped progress buttons', () => {
+    render(
+      <ThemeProvider>
+        <WarehouseDigitalTwin products={mockProducts} activeResult={mockActiveResult} />
+      </ThemeProvider>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Start Tour/i }));
+
+    // Jump directly to Stage 4: Aisle Exploration
+    const stage4Btn = screen.getByRole('button', { name: /Jump to Stage 4: Aisle Exploration/i });
+    fireEvent.click(stage4Btn);
+
+    expect(screen.getAllByText(/Stage 4 of 7/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Aisle Exploration/i).length).toBeGreaterThan(0);
+  });
+
+  it('triggers product inspection at Stage 7 with live SKU telemetry', () => {
+    const handleSelectZone = vi.fn();
+    const handleSelectProduct = vi.fn();
+
+    render(
+      <ThemeProvider>
+        <WarehouseDigitalTwin
+          products={mockProducts}
+          activeResult={mockActiveResult}
+          onSelectZone={handleSelectZone}
+          onSelectProduct={handleSelectProduct}
+        />
+      </ThemeProvider>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Start Tour/i }));
+
+    // Jump directly to Stage 7: Product-Level Inspection
+    const stage7Btn = screen.getByRole('button', { name: /Jump to Stage 7: Product-Level Inspection/i });
+    fireEvent.click(stage7Btn);
+
+    expect(screen.getAllByText(/Stage 7 of 7/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Product-Level Inspection/i).length).toBeGreaterThan(0);
+
+    // Verify product inspection HUD opened with real SKU data
+    expect(handleSelectZone).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'zone-c',
+        code: 'ZONE C',
+      })
+    );
+    expect(handleSelectProduct).toHaveBeenCalledWith(
+      expect.objectContaining({
+        product_id: 3,
+        sku: 'GAUGE-P300',
+      })
+    );
+
+    // Verify Return to Overview action in the inspection HUD
+    const returnBtn = screen.getByRole('button', { name: /Return to Overview/i });
+    expect(returnBtn).toBeInTheDocument();
+    fireEvent.click(returnBtn);
+
+    expect(screen.getAllByText(/Stage 1 of 7/i).length).toBeGreaterThan(0);
+  });
+
+  it('exits guided tour and restores manual view mode', () => {
+    render(
+      <ThemeProvider>
+        <WarehouseDigitalTwin products={mockProducts} activeResult={mockActiveResult} />
+      </ThemeProvider>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Start Tour/i }));
+    expect(screen.getAllByText(/Stage 1 of 7/i).length).toBeGreaterThan(0);
+
+    // Click "Exit Tour"
+    const exitBtns = screen.getAllByRole('button', { name: /Exit Tour/i });
+    fireEvent.click(exitBtns[0]);
+
+    // Tour HUD is closed and "Start Tour" is visible again
+    expect(screen.queryByText(/Stage 1 of 7/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Start Tour/i })).toBeInTheDocument();
   });
 });

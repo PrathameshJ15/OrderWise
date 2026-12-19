@@ -263,4 +263,26 @@ describe('Phase 9: Full-Stack Page & Route Integration Tests', () => {
       expect(screen.getByText('+25')).toBeInTheDocument();
     });
   });
+
+  it('redirects unauthenticated visitor to /login from /solutions, /pricing, and /security', () => {
+    mockUser = null;
+
+    ['/solutions', '/pricing', '/security'].forEach((path) => {
+      const { unmount } = render(
+        <MemoryRouter initialEntries={[path]}>
+          <Routes>
+            <Route element={<ProtectedRoute />}>
+              <Route path="/solutions" element={<div>Solutions Page</div>} />
+              <Route path="/pricing" element={<div>Pricing Page</div>} />
+              <Route path="/security" element={<div>Security Page</div>} />
+            </Route>
+            <Route path="/login" element={<div>Login Gateway</div>} />
+          </Routes>
+        </MemoryRouter>
+      );
+
+      expect(screen.getByText('Login Gateway')).toBeInTheDocument();
+      unmount();
+    });
+  });
 });

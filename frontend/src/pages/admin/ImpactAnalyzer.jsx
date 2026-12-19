@@ -49,28 +49,9 @@ export default function ImpactAnalyzer() {
   const [filterClass, setFilterClass] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Auto-login admin for demo session
-  const ensureAdminAuth = async () => {
-    let token = localStorage.getItem('orderwise_token');
-    if (!token) {
-      try {
-        const res = await apiClient.post('/auth/login', {
-          email: 'admin@orderwise.com',
-          password: 'Admin123!',
-        });
-        if (res.data?.token) {
-          localStorage.setItem('orderwise_token', res.data.token);
-        }
-      } catch (err) {
-        console.warn('Auto-login error:', err);
-      }
-    }
-  };
-
   // Fetch available completed runs
   const fetchRuns = async () => {
     try {
-      await ensureAdminAuth();
       const res = await apiClient.get('/impact/runs');
       const fetchedRuns = res.data?.runs || [];
       setRuns(fetchedRuns);
@@ -86,7 +67,6 @@ export default function ImpactAnalyzer() {
     setComparing(true);
     setError(null);
     try {
-      await ensureAdminAuth();
       let url = '/impact/compare';
       if (baseId && targetId) {
         url = `/impact/compare?baseRun=${baseId}&targetRun=${targetId}`;

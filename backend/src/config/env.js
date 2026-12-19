@@ -56,6 +56,11 @@ const envSchema = z.object({
     .refine((val) => !isNaN(val) && val > 0 && val < 65536, 'PORT must be a valid port number'),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
+  DEMO_OFFLINE_FALLBACK: z.string().optional().default('false'),
+  GOOGLE_CLIENT_ID: z.string().optional().default(''),
+  GOOGLE_CLIENT_SECRET: z.string().optional().default(''),
+  GOOGLE_CALLBACK_URL: z.string().optional().default('http://localhost:4000/api/auth/google/callback'),
+  FRONTEND_URL: z.string().optional().default('http://localhost:5173'),
 });
 
 const parsed = envSchema.safeParse(process.env);

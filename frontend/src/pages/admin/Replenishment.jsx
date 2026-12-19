@@ -51,29 +51,10 @@ export default function Replenishment() {
   const [actualDeliveryDate, setActualDeliveryDate] = useState(new Date().toISOString().slice(0, 10));
   const [receivingPo, setReceivingPo] = useState(false);
 
-  // Ensuring Admin/Manager auth
-  const ensureAuth = async () => {
-    let token = localStorage.getItem('orderwise_token');
-    if (!token) {
-      try {
-        const res = await apiClient.post('/auth/login', {
-          email: 'admin@orderwise.com',
-          password: 'Admin123!',
-        });
-        if (res.data?.token) {
-          localStorage.setItem('orderwise_token', res.data.token);
-        }
-      } catch (err) {
-        console.warn('Auto-login error:', err);
-      }
-    }
-  };
-
   const fetchRecommendations = async (period = demandPeriod) => {
     setLoading(true);
     setError(null);
     try {
-      await ensureAuth();
       const res = await apiClient.get(`/replenishment?demand_period_days=${period}`);
       setRecommendations(res.data?.recommendations || []);
     } catch (err) {
@@ -86,7 +67,6 @@ export default function Replenishment() {
   const fetchPOs = async () => {
     setPosLoading(true);
     try {
-      await ensureAuth();
       const res = await apiClient.get('/replenishment/pos');
       setPurchaseOrders(res.data?.purchase_orders || []);
     } catch (err) {
@@ -98,7 +78,6 @@ export default function Replenishment() {
 
   const fetchSuppliers = async () => {
     try {
-      await ensureAuth();
       const res = await apiClient.get('/replenishment/suppliers');
       setSuppliers(res.data?.suppliers || []);
     } catch (err) {
@@ -109,7 +88,6 @@ export default function Replenishment() {
   const fetchSupplierPerformance = async () => {
     setPerfLoading(true);
     try {
-      await ensureAuth();
       const res = await apiClient.get('/replenishment/suppliers/performance');
       setSupplierPerformance(res.data?.data || null);
     } catch (err) {
@@ -255,14 +233,14 @@ export default function Replenishment() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-card border border-no/40 bg-[#291313] text-no text-[13px] flex items-center space-x-2">
+        <div className="p-4 rounded-card border border-no/40 bg-no/10 text-no text-[13px] flex items-center space-x-2">
           <AlertCircle className="w-4 h-4 flex-shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {successMsg && (
-        <div className="p-4 rounded-card border border-ok/40 bg-[#102416] text-ok text-[13px] flex items-center space-x-2">
+        <div className="p-4 rounded-card border border-ok/40 bg-ok/10 text-ok text-[13px] flex items-center space-x-2">
           <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
           <span>{successMsg}</span>
         </div>
@@ -281,7 +259,7 @@ export default function Replenishment() {
           <div className="text-[11px] font-mono text-t2 mt-1">Active catalog items</div>
         </div>
 
-        <div className="p-4 rounded-card border border-wa/40 bg-[#2B2010]">
+        <div className="p-4 rounded-card border border-wa/40 bg-wa/10">
           <div className="text-[11px] font-mono text-wa flex items-center justify-between">
             <span>Replenish Recommended</span>
             <AlertTriangle className="w-4 h-4" />
@@ -685,7 +663,7 @@ export default function Replenishment() {
               </div>
             </div>
 
-            <div className="p-4 rounded-card border border-wa/40 bg-[#2B2010]">
+            <div className="p-4 rounded-card border border-wa/40 bg-wa/10">
               <div className="text-[11px] font-mono text-wa flex items-center justify-between">
                 <span>Active Delayed Shipments</span>
                 <AlertTriangle className="w-4 h-4 text-wa" />
