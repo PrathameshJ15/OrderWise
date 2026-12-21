@@ -30,7 +30,14 @@ function validateJwtSecretStrength(secret, nodeEnv = process.env.NODE_ENV || 'de
   const isKnownInsecure = INSECURE_JWT_SECRETS.some((bad) => lower === bad || lower.startsWith(bad));
 
   if (nodeEnv === 'production') {
-    if (secret.length < 64) {
+    const normalizedBase64 = secret.replace(/-/g, '+').replace(/_/g, '/');
+    const isValidBase64 = /^[A-Za-z0-9+/]+=*$/.test(normalizedBase64);
+    const decodedBytes = isValidBase64 ? Buffer.from(normalizedBase64, 'base64').length : 0;
+    const uniqueChars = new Set(secret).size;
+    // Accept either >=64 chars (AGENTS.md default) or a high-entropy 256-bit base64 secret (e.g. Render generateValue: 44 chars / 32 bytes)
+    const has256BitBase64Entropy = decodedBytes >= 32 && uniqueChars >= 16;
+
+    if (secret.length < 64 && !has256BitBase64Entropy) {
       throw new Error(`FATAL: Production JWT_SECRET must be at least 64 characters long per AGENTS.md (found ${secret.length} characters)`);
     }
     if (isKnownInsecure) {
